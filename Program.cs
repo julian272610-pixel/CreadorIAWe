@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Text;
 using System.Text.Json;
 using System.Diagnostics;
@@ -14,6 +15,7 @@ const long MaxVideoBytes = 250L * 1024L * 1024L;
 builder.WebHost.ConfigureKestrel(options => options.Limits.MaxRequestBodySize = MaxVideoBytes + (2L * 1024L * 1024L));
 builder.Services.Configure<FormOptions>(options => options.MultipartBodyLengthLimit = MaxVideoBytes + (2L * 1024L * 1024L));
 var app = builder.Build();
+var liveCaptures = new ConcurrentDictionary<string, LiveCaptureJob>();
 
 app.MapGet("/", () => Results.Content("""
 <!DOCTYPE html>
@@ -130,6 +132,11 @@ textarea{min-height:110px;resize:vertical}
 @media(max-width:1120px){.tool-card{grid-template-columns:105px minmax(0,1fr);gap:15px}.tool-icon{width:100px;height:100px;font-size:45px}.tool-action{grid-column:2;justify-self:start;margin-top:0}.tool-copy h3{font-size:20px}}
 @media(max-width:820px){.header-inner{padding:11px 16px}.main-nav{display:none;position:absolute;top:68px;left:12px;right:12px;padding:10px;background:#071a49;border:1px solid #245ba0;border-radius:14px;flex-direction:column;align-items:stretch}.main-nav.open{display:flex}.main-nav a{padding:13px}.header-cta{display:none}.mobile-toggle{display:block}.page{padding:18px 16px 35px}.hero{grid-template-columns:1fr;padding:30px 25px;min-height:0}.hero-art{position:absolute;right:15px;bottom:5px;transform:scale(.72);transform-origin:bottom right;opacity:.7}.hero-copy{max-width:75%;z-index:2}.hero h1{font-size:65px}.hero-subtitle{font-size:14px}.hero-description{font-size:13px}.tools-grid{gap:13px}.tool-card{min-height:185px;padding:17px;grid-template-columns:80px minmax(0,1fr)}.tool-icon{width:76px;height:76px;font-size:34px;border-width:3px}.tool-copy h3{font-size:18px}.tool-copy p{font-size:12px}.tool-points{font-size:10px}.benefits{grid-template-columns:repeat(2,1fr)}.benefit:nth-child(2){border-right:0}.benefit:nth-child(3),.benefit:nth-child(4){border-top:1px solid #4c82c8}.image-results{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:560px){.brand{font-size:22px}.brand-mark{width:37px;height:37px}.hero{padding:27px 20px}.hero-copy{max-width:100%}.hero h1{font-size:58px;margin-top:17px}.hero-art{opacity:.15;right:-25px;bottom:-20px;transform:scale(.8)}.hero-description{max-width:92%}.section-heading h2{font-size:21px}.tools-grid{grid-template-columns:1fr}.tool-card{min-height:160px;grid-template-columns:82px minmax(0,1fr);padding:16px}.tool-icon{width:78px;height:78px}.tool-action{grid-column:2}.benefits{padding:12px 8px}.benefit{font-size:11px;padding:9px 4px;justify-content:flex-start}.benefit b{font-size:21px}.bottom-cta{flex-direction:column;padding-top:25px}.panel-grid{grid-template-columns:1fr}.subtool-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.tool-panel,.generator{padding:19px}.image-results{grid-template-columns:repeat(2,minmax(0,1fr))}.image-card img{height:130px}.panel-head{gap:8px}.panel-head h2{font-size:20px}}
+
+/* MARY: modo exclusivo de extracciÃ³n de clips */
+#panel-buscador { display: none !important; }
+.tools-grid { grid-template-columns: minmax(0, 700px); justify-content: center; }
+.tool-card { width: 100%; }
 </style>
 </head>
 <body>
@@ -138,11 +145,11 @@ textarea{min-height:110px;resize:vertical}
     <a class="brand" href="#inicio"><span class="brand-mark">M</span> MARY</a>
     <nav class="main-nav" id="mainNav">
       <a class="current" href="#inicio">⌂ Inicio</a>
-      <a href="#herramientas">▦ Las dos herramientas</a>
+      <a href="#herramientas">▦ Tu herramienta</a>
       <a href="#biblioteca">▤ Biblioteca</a>
       <a href="#ayuda">ⓘ Ayuda</a>
     </nav>
-    <button class="header-cta" onclick="irA('herramientas')">✦ Ver herramientas</button>
+    <button class="header-cta" onclick="abrirHerramienta('clips')">✦ Sacar clips</button>
     <button class="mobile-toggle" onclick="document.getElementById('mainNav').classList.toggle('open')">☰</button>
   </div>
 </header>
@@ -152,8 +159,8 @@ textarea{min-height:110px;resize:vertical}
     <div class="hero-copy">
       <span class="pill">✦ TU ESTUDIO CREATIVO CON INTELIGENCIA ARTIFICIAL</span>
       <h1>MARY</h1>
-      <div class="hero-subtitle">Tu espacio creativo con inteligencia artificial</div>
-      <p class="hero-tagline">Busca, imagina, crea y <span>comparte.</span></p>
+      <div class="hero-subtitle">Tu extractor inteligente de clips</div>
+      <p class="hero-tagline">Corta tus videos y <span>crea clips.</span></p>
       <p class="hero-description">Un solo lugar para encontrar inspiración, crear imágenes, preparar videos y transformar tus ideas en contenido para tus redes.</p>
     </div>
     <div class="hero-art" aria-hidden="true">
@@ -168,15 +175,10 @@ textarea{min-height:110px;resize:vertical}
 
   <section id="herramientas">
     <div class="section-heading">
-      <div><div class="section-kicker">CENTRO DE CREACIÓN</div><h2>¿Qué quieres hacer hoy?</h2><p>Elige una de las dos herramientas principales.</p></div>
+      <div><div class="section-kicker">CENTRO DE CREACIÓN</div><h2>¿Qué quieres hacer hoy?</h2><p>Todo lo que necesitas para sacar clips de videos.</p></div>
     </div>
     <div class="tools-grid">
-      <button class="tool-card" onclick="abrirHerramienta('buscador')">
-        <span class="tool-icon">🔎</span>
-        <span class="tool-copy"><h3>Buscador IA</h3><p>Busca imágenes, pregunta a MARY y crea ideas, prompts, reflexiones, podcasts, historias y planes de video con audio.</p><span class="tool-points"><span>Buscar y crear imágenes</span><span>Videos y prompts</span><span>Textos para redes</span></span></span>
-        <span class="tool-action">Explorar →</span>
-      </button>
-      <button class="tool-card" onclick="abrirHerramienta('clips')">
+<button class="tool-card" onclick="abrirHerramienta('clips')">
         <span class="tool-icon">✂️</span>
         <span class="tool-copy"><h3>Sacar clips</h3><p>Sube un video o pega un enlace directo autorizado para preparar varios cortes.</p><span class="tool-points"><span>Subir video</span><span>Enlace directo</span><span>Descargas MP4 individuales</span></span></span>
         <span class="tool-action">Sacar clips →</span>
@@ -190,7 +192,7 @@ textarea{min-height:110px;resize:vertical}
     <div class="benefit"><b>⇩</b><span>Guarda tus<br>creaciones</span></div>
     <div class="benefit"><b>▣</b><span>Desde cualquier<br>dispositivo</span></div>
   </section>
-  <div class="bottom-cta">Convierte tus ideas en contenido <span>increíble.</span> <button class="cta-button" onclick="abrirHerramienta('buscador')">🚀 ¡Comienza ahora!</button></div>
+  <div class="bottom-cta">Convierte tus ideas en contenido <span>increíble.</span> <button class="cta-button" onclick="abrirHerramienta('clips')">🚀 ¡Comienza ahora!</button></div>
 
   <section class="work-area" id="area-herramienta">
     <section class="tool-panel" id="panel-clips">
@@ -275,7 +277,7 @@ textarea{min-height:110px;resize:vertical}
 
 
 </main>
-<footer class="site-footer" id="ayuda">MARY · Tu espacio creativo con inteligencia artificial</footer>
+<footer class="site-footer" id="ayuda">MARY · Tu extractor inteligente de clips</footer>
 
 <script>
 function irA(id){document.getElementById(id).scrollIntoView({behavior:'smooth'});document.getElementById('mainNav').classList.remove('open')}
@@ -1512,7 +1514,202 @@ static bool IsPublicInternetAddress(IPAddress address)
     return false;
 }
 
+
+app.MapPost("/live/iniciar", async (HttpRequest request, IWebHostEnvironment environment) =>
+{
+    var solicitud = await request.ReadFromJsonAsync<LiveCaptureRequest>();
+
+    if (solicitud == null || string.IsNullOrWhiteSpace(solicitud.Url))
+        return Results.BadRequest(new { error = "Escribe el enlace de la transmisión LIVE." });
+
+    if (!solicitud.Autorizado)
+        return Results.BadRequest(new { error = "Confirma que tienes permiso para grabar esta transmisión." });
+
+    int segundos = solicitud.Minutos switch
+    {
+        1 => 60,
+        5 => 300,
+        10 => 600,
+        _ => 0
+    };
+
+    if (segundos == 0)
+        return Results.BadRequest(new { error = "Elige 1, 5 o 10 minutos." });
+
+    string url = solicitud.Url.Trim();
+    bool plataforma = IsSupportedPlatformVideoUrl(url);
+
+    if (!plataforma)
+    {
+        string? validacion = await ValidateRemoteMediaUrlAsync(url, "live");
+        if (validacion != null)
+            return Results.BadRequest(new { error = validacion });
+    }
+
+    string id = Guid.NewGuid().ToString("N");
+    string carpeta = Path.Combine(environment.ContentRootPath, "App_Data", "live", id);
+    Directory.CreateDirectory(carpeta);
+
+    string archivo = Path.Combine(carpeta, "captura.mp4");
+
+    var job = new LiveCaptureJob
+    {
+        Status = "iniciando",
+        DurationSeconds = segundos,
+        FilePath = archivo
+    };
+
+    liveCaptures[id] = job;
+
+    _ = Task.Run(async () =>
+    {
+        try
+        {
+            string streamUrl = url;
+
+            if (plataforma)
+            {
+                var yt = new ProcessStartInfo
+                {
+                    FileName = "yt-dlp",
+                    UseShellExecute = false,
+                    CreateNoWindow = true,
+                    RedirectStandardOutput = true,
+                    RedirectStandardError = true
+                };
+
+                yt.ArgumentList.Add("--no-warnings");
+                yt.ArgumentList.Add("--no-playlist");
+                yt.ArgumentList.Add("--no-live-from-start");
+                yt.ArgumentList.Add("--format");
+                yt.ArgumentList.Add("best");
+                yt.ArgumentList.Add("--get-url");
+                yt.ArgumentList.Add(url);
+
+                using var extractor = Process.Start(yt)
+                    ?? throw new Exception("No se pudo iniciar yt-dlp.");
+
+                Task<string> salida = extractor.StandardOutput.ReadToEndAsync();
+                Task<string> errores = extractor.StandardError.ReadToEndAsync();
+
+                using var limite = new CancellationTokenSource(TimeSpan.FromSeconds(90));
+                await extractor.WaitForExitAsync(limite.Token);
+
+                string resultado = (await salida).Trim();
+                string errorYt = await errores;
+
+                if (extractor.ExitCode != 0 || string.IsNullOrWhiteSpace(resultado))
+                    throw new Exception("No se pudo acceder a la transmisión: " + errorYt);
+
+                string[] urls = resultado.Split(
+                    new[] { '\r', '\n' },
+                    StringSplitOptions.RemoveEmptyEntries
+                );
+
+                if (urls.Length != 1)
+                    throw new Exception("La plataforma no entregó una señal LIVE compatible.");
+
+                streamUrl = urls[0];
+            }
+
+            job.Status = "grabando";
+
+            var ff = new ProcessStartInfo
+            {
+                FileName = "ffmpeg",
+                UseShellExecute = false,
+                CreateNoWindow = true,
+                RedirectStandardError = true,
+                RedirectStandardOutput = true
+            };
+
+            string[] argumentos =
+            {
+                "-hide_banner",
+                "-loglevel", "error",
+                "-y",
+                "-i", streamUrl,
+                "-t", segundos.ToString(),
+                "-map", "0:v:0",
+                "-map", "0:a?",
+                "-c", "copy",
+                "-fs", "250M",
+                "-movflags", "+faststart",
+                archivo
+            };
+
+            foreach (string argumento in argumentos)
+                ff.ArgumentList.Add(argumento);
+
+            using var grabador = Process.Start(ff)
+                ?? throw new Exception("No se pudo iniciar FFmpeg.");
+
+            Task<string> erroresFf = grabador.StandardError.ReadToEndAsync();
+
+            using var tiempo = new CancellationTokenSource(
+                TimeSpan.FromSeconds(segundos + 120)
+            );
+
+            await grabador.WaitForExitAsync(tiempo.Token);
+
+            string errorFfmpeg = await erroresFf;
+
+            if (grabador.ExitCode != 0 || !File.Exists(archivo) ||
+                new FileInfo(archivo).Length == 0)
+            {
+                throw new Exception("La captura no pudo completarse: " + errorFfmpeg);
+            }
+
+            job.Status = "listo";
+        }
+        catch (Exception ex)
+        {
+            job.Status = "error";
+            job.Error = ex.Message;
+        }
+    });
+
+    return Results.Ok(new
+    {
+        id,
+        estado = "iniciando",
+        mensaje = "MARY está preparando la captura LIVE."
+    });
+});
+
+app.MapGet("/live/estado/{id}", (string id) =>
+{
+    if (!liveCaptures.TryGetValue(id, out var job))
+        return Results.NotFound(new { error = "No se encontró esta captura." });
+
+    return Results.Ok(new
+    {
+        id,
+        estado = job.Status,
+        error = job.Error,
+        duracionSegundos = job.DurationSeconds,
+        disponible = job.Status == "listo"
+    });
+});
+
+app.MapGet("/live/descargar/{id}", (string id) =>
+{
+    if (!liveCaptures.TryGetValue(id, out var job))
+        return Results.NotFound(new { error = "No se encontró esta captura." });
+
+    if (job.Status != "listo" || !File.Exists(job.FilePath))
+        return Results.BadRequest(new { error = "La grabación todavía no está disponible." });
+
+    return Results.File(
+        job.FilePath,
+        "video/mp4",
+        "mary-live-" + id + ".mp4"
+    );
+});
+
 app.Run();
 
 public record ClipMoment(double Start, double End, string Category, string Reason, int Potential);
 public record Solicitud(string Tipo, string Tema);
+public record LiveCaptureRequest(string Url, int Minutos, bool Autorizado);
+public class LiveCaptureJob { public string Status { get; set; } = System.String.Empty; public string Error { get; set; } = System.String.Empty; public string FilePath { get; set; } = System.String.Empty; public int DurationSeconds { get; set; } }
