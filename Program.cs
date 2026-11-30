@@ -1811,6 +1811,16 @@ app.MapPost("/live/iniciar", async (HttpRequest request, IWebHostEnvironment env
                     RedirectStandardError = true
                 };
 
+                if (OperatingSystem.IsLinux())
+                {
+                    const string cookiesPath = "/etc/secrets/youtube-cookies.txt";
+                    if (File.Exists(cookiesPath))
+                    {
+                        yt.ArgumentList.Add("--cookies");
+                        yt.ArgumentList.Add(cookiesPath);
+                    }
+                }
+
                 yt.ArgumentList.Add("--no-warnings");
                 yt.ArgumentList.Add("--no-playlist");
                 yt.ArgumentList.Add("--no-live-from-start");
