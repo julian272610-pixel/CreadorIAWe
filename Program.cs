@@ -1829,6 +1829,7 @@ app.MapPost("/live/iniciar", async (HttpRequest request, IWebHostEnvironment env
                     }
                 }
 
+                yt.ArgumentList.Add("--verbose");
                 yt.ArgumentList.Add("--no-warnings");
                 yt.ArgumentList.Add("--no-playlist");
                 yt.ArgumentList.Add("--no-live-from-start");
