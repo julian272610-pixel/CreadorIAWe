@@ -137,6 +137,62 @@ textarea{min-height:110px;resize:vertical}
 #panel-buscador { display: none !important; }
 .tools-grid { grid-template-columns: minmax(0, 700px); justify-content: center; }
 .tool-card { width: 100%; }
+.site-header{position:fixed;left:0;top:0;bottom:0;width:225px;height:100vh;z-index:100;background:linear-gradient(180deg,#071a46,#030d27);border-right:1px solid #1769bd;border-bottom:0;overflow-y:auto}.header-inner{height:100%;padding:25px 16px;display:flex;flex-direction:column;align-items:stretch;gap:25px}.brand{justify-content:center;font-size:29px;margin-bottom:12px}.main-nav{display:flex;flex-direction:column;align-items:stretch;gap:9px;margin:0;width:100%}.main-nav a{display:block;padding:14px 13px;border:1px solid transparent;border-radius:12px}.main-nav a:hover,.main-nav a.current{background:#103c82;border-color:#2388ef}.header-cta{width:100%;margin-top:12px;border-radius:12px;padding:14px 8px}.mobile-toggle{display:none}.page{max-width:none;margin:0 0 0 225px;padding:28px 28px 45px}.site-footer{margin-left:225px}@media(max-width:820px){.site-header{position:relative;width:100%;height:auto;bottom:auto;overflow:visible}.header-inner{height:auto;padding:12px 16px;flex-direction:row;align-items:center;gap:12px}.brand{justify-content:flex-start;margin:0;font-size:24px}.main-nav{display:none;position:absolute;top:68px;left:12px;right:12px;width:auto;padding:10px;background:#071a49;border:1px solid #245ba0;border-radius:14px;flex-direction:column}.main-nav.open{display:flex}.header-cta{display:none}.mobile-toggle{display:block;margin-left:auto}.page{margin:0;padding:18px 16px 35px}.site-footer{margin-left:0}}
+
+/* PANEL DE PERSONALIZACION MARY */
+.mary-theme-panel {
+  position: fixed;
+  z-index: 40;
+  top: 22px;
+  right: 18px;
+  width: 205px;
+  max-height: calc(100vh - 44px);
+  overflow-y: auto;
+  padding: 17px 13px;
+  border: 1px solid #2788dc;
+  border-radius: 17px;
+  background: linear-gradient(180deg,#0b2456,#06132f);
+  box-shadow: 0 12px 35px #0008;
+  color: #fff;
+}
+.theme-title {font-size:13px;font-weight:900;letter-spacing:1px;color:#62e5ff}
+.mary-theme-panel>p {font-size:11px;color:#b9d8ff;margin:6px 0 13px}
+.theme-list {display:flex;flex-direction:column;gap:7px}
+.theme-option {
+  display:flex;align-items:center;gap:9px;width:100%;
+  padding:8px;border:1px solid #315a91;border-radius:10px;
+  background:#102d60;color:#fff;text-align:left;
+  font-size:11px;font-weight:750;cursor:pointer;
+}
+.theme-option:hover {background:#17488d;border-color:#5adfff}
+.theme-option span {width:24px;height:24px;flex:none;border-radius:8px;border:1px solid #ffffff66}
+@media(max-width:1250px) {
+  .mary-theme-panel {position:relative;top:auto;right:auto;width:auto;max-height:none;margin:22px 0 0}
+  .theme-list {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:560px) {
+  .mary-theme-panel {padding:14px}
+  .theme-list {grid-template-columns:1fr 1fr}
+}
+
+/* ENCABEZADO Y TEMAS MARY */
+.brand {font-size:20px;gap:8px;letter-spacing:1px}
+.brand-mark {width:34px;height:34px;border-radius:11px;font-size:19px}
+.theme-toggle {
+  position:fixed;top:18px;right:24px;z-index:160;
+  width:43px;height:43px;border-radius:13px;
+  border:1px solid #3c9fe8;
+  background:linear-gradient(145deg,#123c79,#071a42);
+  color:#fff;font-size:21px;
+  box-shadow:0 0 17px #168cff55;cursor:pointer
+}
+.theme-toggle:hover {background:#1559a8;transform:translateY(-2px)}
+.mary-theme-panel {display:none;position:fixed;top:72px;right:22px;width:245px;z-index:150}
+.mary-theme-panel.theme-open {display:block}
+@media(max-width:820px) {
+  .theme-toggle {top:14px;right:65px}
+  .mary-theme-panel {top:65px;right:12px;width:min(270px,calc(100vw - 24px))}
+}
 </style>
 </head>
 <body>
@@ -144,17 +200,31 @@ textarea{min-height:110px;resize:vertical}
   <div class="header-inner">
     <a class="brand" href="#inicio"><span class="brand-mark">M</span> MARY</a>
     <nav class="main-nav" id="mainNav">
-      <a class="current" href="#inicio">⌂ Inicio</a>
-      <a href="#herramientas">▦ Tu herramienta</a>
-      <a href="#biblioteca">▤ Biblioteca</a>
-      <a href="#ayuda">ⓘ Ayuda</a>
-    </nav>
-    <button class="header-cta" onclick="abrirHerramienta('clips')">✦ Sacar clips</button>
-    <button class="mobile-toggle" onclick="document.getElementById('mainNav').classList.toggle('open')">☰</button>
+  <a class="current" href="#inicio">Inicio</a>
+  <a href="#herramientas" onclick="abrirHerramienta('clips')">Sacar clips</a>
+</nav>
+<button class="theme-toggle" type="button" onclick="document.getElementById('mary-temas').classList.toggle('theme-open')" aria-label="Cambiar tema">ðŸŽ¨</button>
+<button class="mobile-toggle" onclick="document.getElementById('mainNav').classList.toggle('open')">â˜°</button>
   </div>
 </header>
 
 <main class="page">
+<aside class="mary-theme-panel" id="mary-temas">
+  <div class="theme-title">PERSONALIZA MARY</div>
+  <p>Elige tu estilo favorito</p>
+  <div class="theme-list">
+    <button type="button" class="theme-option" onclick="cambiarTema('azul')"><span style="background:linear-gradient(135deg,#06143b,#1263ee,#28d7ff)"></span> Azul espacial</button>
+    <button type="button" class="theme-option" onclick="cambiarTema('morado')"><span style="background:linear-gradient(135deg,#190b35,#8139e8,#d6a5ff)"></span> Morado galÃ¡ctico</button>
+    <button type="button" class="theme-option" onclick="cambiarTema('verde')"><span style="background:linear-gradient(135deg,#062b25,#10a878,#65f0c0)"></span> Verde esmeralda</button>
+    <button type="button" class="theme-option" onclick="cambiarTema('rojo')"><span style="background:linear-gradient(135deg,#300b19,#dc3155,#ff9aaa)"></span> Rojo intenso</button>
+    <button type="button" class="theme-option" onclick="cambiarTema('dorado')"><span style="background:linear-gradient(135deg,#30200a,#c58b22,#ffe08a)"></span> Dorado elegante</button>
+    <button type="button" class="theme-option" onclick="cambiarTema('negro')"><span style="background:linear-gradient(135deg,#101014,#555566,#b9b9cc)"></span> Negro moderno</button>
+    <button type="button" class="theme-option" onclick="cambiarTema('rosa')"><span style="background:linear-gradient(135deg,#350d2a,#e34c9a,#ffadd9)"></span> Rosa creativo</button>
+    <button type="button" class="theme-option" onclick="cambiarTema('cyan')"><span style="background:linear-gradient(135deg,#052936,#08a9c7,#6cecff)"></span> Cian tecnolÃ³gico</button>
+    <button type="button" class="theme-option" onclick="cambiarTema('naranja')"><span style="background:linear-gradient(135deg,#351706,#e87520,#ffc078)"></span> Naranja energÃ­a</button>
+    <button type="button" class="theme-option" onclick="cambiarTema('violeta')"><span style="background:linear-gradient(135deg,#17123c,#6555ed,#b8b0ff)"></span> Violeta brillante</button>
+  </div>
+</aside>
   <section class="hero" id="inicio">
     <div class="hero-copy">
       <span class="pill">✦ TU ESTUDIO CREATIVO CON INTELIGENCIA ARTIFICIAL</span>
@@ -197,13 +267,62 @@ textarea{min-height:110px;resize:vertical}
   <section class="work-area" id="area-herramienta">
     <section class="tool-panel" id="panel-clips">
       <div class="panel-head"><div><div class="section-kicker">HERRAMIENTA 02</div><h2>✂️ Sacar clips de video</h2><p>Selecciona cómo quieres proporcionar el video.</p></div><button class="close-panel" onclick="cerrarPanel()">✕ Cerrar</button></div>
-      <div class="radio-row">
-        <label class="radio-pill"><input type="radio" name="fuenteClip" value="subir" checked onchange="cambiarFuenteClip()"> ⬆️ Subir video</label>
-        <label class="radio-pill"><input type="radio" name="fuenteClip" value="directo" onchange="cambiarFuenteClip()"> 🔗 Pegar enlace</label>
-      </div>
-      <div id="fuente-subir"><label class="field-label" for="archivoClip">Selecciona un video de tu dispositivo</label><input class="field" id="archivoClip" type="file" accept="video/mp4,video/quicktime,video/webm,video/x-matroska,video/x-msvideo"></div>
-      <div id="fuente-directo" hidden><label class="field-label" for="enlaceClip">Pega el enlace directo del video</label><input class="field" id="enlaceClip" type="url" placeholder="https://servidor.com/video.mp4"><p class="field-help">Debe ser una URL directa a un archivo de video accesible. Los enlaces de páginas de YouTube, TikTok o Facebook no son archivos directos y no se descargan desde aquí.</p></div>
-      <div class="panel-grid">
+
+<div class="radio-row">
+  <label class="radio-pill">
+    <input type="radio" name="fuenteClip" value="subir" checked onchange="cambiarFuenteClip()">
+    Subir video
+  </label>
+  <label class="radio-pill">
+    <input type="radio" name="fuenteClip" value="directo" onchange="cambiarFuenteClip()">
+    Video normal por enlace
+  </label>
+  <label class="radio-pill">
+    <input type="radio" name="fuenteClip" value="repeticion" onchange="cambiarFuenteClip()">
+    Repeticion de LIVE anterior
+  </label>
+  <label class="radio-pill">
+    <input type="radio" name="fuenteClip" value="live" onchange="cambiarFuenteClip()">
+    Capturar LIVE en tiempo real
+  </label>
+</div>
+
+<div id="fuente-subir">
+  <label class="field-label" for="archivoClip">Selecciona un video de tu dispositivo</label>
+  <input class="field" id="archivoClip" type="file" accept="video/mp4,video/quicktime,video/webm,video/x-matroska,video/x-msvideo">
+</div>
+
+<div id="fuente-directo" hidden>
+  <label class="field-label" for="plataformaClip">Selecciona la plataforma</label>
+  <select class="field" id="plataformaClip">
+    <option value="youtube">YouTube</option>
+    <option value="facebook">Facebook</option>
+    <option value="tiktok">TikTok</option>
+    <option value="otro">Otro enlace compatible</option>
+  </select>
+
+  <label class="field-label" for="enlaceClip">Pega el enlace del video o transmisión</label>
+  <input class="field" id="enlaceClip" type="url" placeholder="https://...">
+
+  <p class="field-help">
+    Puedes usar enlaces públicos de YouTube, Facebook y TikTok.
+    El acceso a transmisiones en vivo depende de las restricciones de cada plataforma.
+  </p>
+</div>
+<div id="fuente-live" hidden>
+  <label class="field-label" for="enlaceLive">Enlace de la transmision LIVE</label>
+  <input class="field" id="enlaceLive" type="url" placeholder="https://...">
+  <label class="field-label" for="minutosLive">Tiempo de captura</label>
+  <select class="field" id="minutosLive">
+    <option value="1">1 minuto</option>
+    <option value="5" selected>5 minutos</option>
+    <option value="10">10 minutos</option>
+  </select>
+  <p class="field-help">La disponibilidad depende de que la plataforma permita acceder a la transmision.</p>
+  <button class="primary-button" type="button" id="botonLive" onclick="iniciarCapturaLive()">Iniciar captura LIVE</button>
+  <div id="estadoLive" class="panel-note">La grabacion se enviara automaticamente al extractor cuando termine.</div>
+</div>
+<div class="panel-grid">
         <div><label class="field-label" for="modoCorteClip">¿Cómo quieres seleccionar los momentos?</label><select id="modoCorteClip" class="field" onchange="cambiarModoCorteClip()"><option value="automatico" selected>🤖 Automático: mejores momentos con IA</option><option value="manual">✂️ Manual: cortes consecutivos</option></select></div>
         <div id="estiloCorteContenedor"><label class="field-label" for="estiloCorteClip">¿Qué momentos debe buscar MARY?</label><select id="estiloCorteClip" class="field"><option value="mezcla" selected>🔥 Mezcla: graciosos y emocionantes</option><option value="gracioso">😂 Risas y momentos graciosos</option><option value="emocionante">❤️ Emocionantes y emotivos</option><option value="sorpresa">😲 Sorpresas y reacciones</option></select></div>
         <div id="inicioClipContenedor" hidden><label class="field-label" for="inicioClip">Comenzar en (segundos)</label><input class="field" id="inicioClip" type="number" min="0" step="0.5" value="0" placeholder="Ej. 45" oninput="actualizarMaximoClips()"></div>
@@ -293,12 +412,18 @@ let duracionDetectadaClip=null;
 function cambiarFuenteClip(){
   const val=document.querySelector('input[name="fuenteClip"]:checked').value;
   document.getElementById('fuente-subir').hidden=val!=='subir';
-  document.getElementById('fuente-directo').hidden=val!=='directo';
+  document.getElementById('fuente-directo').hidden=!(val==='directo'||val==='repeticion');
+  document.getElementById('fuente-live').hidden=val!=='live';
+  if(val==='live'){
+    document.getElementById('maximoClips').textContent='Configura el enlace y la duracion de la captura LIVE.';
+    return;
+  }
   analizarFuenteClip();
 }
 function analizarFuenteClip(){
   const video=document.getElementById('videoAnalisisClip');
   const fuente=document.querySelector('input[name="fuenteClip"]:checked').value;
+  if(fuente==='live'){return;}
   duracionDetectadaClip=null;
   document.getElementById('maximoClips').textContent='Calculando la duración del video...';
   if(urlAnalisisClip && urlAnalisisClip.startsWith('blob:')) URL.revokeObjectURL(urlAnalisisClip);
@@ -349,6 +474,84 @@ document.getElementById('archivoClip').addEventListener('change',analizarFuenteC
 document.getElementById('enlaceClip').addEventListener('change',analizarFuenteClip);
 document.getElementById('duracionClip').addEventListener('change',actualizarMaximoClips);
 document.getElementById('inicioClip').addEventListener('input',actualizarMaximoClips);
+
+async function iniciarCapturaLive(){
+  const url=document.getElementById('enlaceLive').value.trim();
+  const minutos=Number(document.getElementById('minutosLive').value);
+  const estado=document.getElementById('estadoLive');
+  const boton=document.getElementById('botonLive');
+
+  if(!document.getElementById('clipAutorizado').checked){
+    estado.textContent='Confirma primero que tienes permiso para grabar y editar esta transmision.';
+    return;
+  }
+  if(!url){
+    estado.textContent='Pega el enlace de la transmision LIVE.';
+    return;
+  }
+
+  boton.disabled=true;
+  estado.textContent='MARY esta preparando la captura...';
+
+  try{
+    const respuesta=await fetch('/live/iniciar',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({url:url,minutos:minutos,autorizado:true})
+    });
+    const resultado=await respuesta.json();
+    if(!respuesta.ok) throw new Error(resultado.error||'No se pudo iniciar la captura.');
+
+    estado.textContent='Captura iniciada. MARY esta esperando la grabacion...';
+    await vigilarCapturaLive(resultado.id);
+  }catch(error){
+    estado.textContent='Error en LIVE: '+error.message;
+  }finally{
+    boton.disabled=false;
+    boton.textContent='Iniciar captura LIVE';
+  }
+}
+
+async function vigilarCapturaLive(id){
+  const estado=document.getElementById('estadoLive');
+
+  for(let intento=0;intento<250;intento++){
+    await new Promise(resolve=>setTimeout(resolve,3000));
+
+    const respuesta=await fetch('/live/estado/'+encodeURIComponent(id));
+    const resultado=await respuesta.json();
+    if(!respuesta.ok) throw new Error(resultado.error||'No se pudo consultar la captura.');
+
+    if(resultado.estado==='error') throw new Error(resultado.error||'La captura LIVE fallo.');
+    if(resultado.estado==='grabando'){
+      estado.textContent='MARY esta grabando la transmision. Espera a que termine...';
+    }else{
+      estado.textContent='MARY esta preparando el archivo de video...';
+    }
+
+    if(resultado.estado==='listo'){
+      const descarga=await fetch('/live/descargar/'+encodeURIComponent(id));
+      if(!descarga.ok) throw new Error('No se pudo descargar la grabacion terminada.');
+
+      const blob=await descarga.blob();
+      if(!blob.size) throw new Error('La grabacion esta vacia.');
+
+      const archivo=new File([blob],'mary-live-'+id+'.mp4',{type:'video/mp4'});
+      const transferencia=new DataTransfer();
+      transferencia.items.add(archivo);
+      document.getElementById('archivoClip').files=transferencia.files;
+
+      document.querySelector('input[name="fuenteClip"][value="subir"]').checked=true;
+      cambiarFuenteClip();
+
+      estado.textContent='Captura terminada. MARY esta enviando el video al extractor de clips...';
+      await prepararClip();
+      return;
+    }
+  }
+
+  throw new Error('La captura tardo demasiado. Comprueba el estado de la transmision e intenta nuevamente.');
+}
 async function prepararClip(){
   const fuente=document.querySelector('input[name="fuenteClip"]:checked').value;
   const aviso=document.getElementById('clipAviso');
@@ -471,6 +674,33 @@ function eliminarCreacion(indice){let guardados=[];try{guardados=JSON.parse(loca
 async function copiarTexto(texto){try{await navigator.clipboard.writeText(texto);alert('Texto copiado.')}catch{alert('No se pudo copiar automáticamente. Selecciona el texto y cópialo.')}}
 
 cargarBiblioteca();
+function cambiarTema(tema) {
+    const temas = {
+        azul: ["#06143b","#081d50","#1263ee","#28d7ff","#102451","#f7faff"],
+        morado: ["#190b35","#291052","#8139e8","#d6a5ff","#28134a","#faf7ff"],
+        verde: ["#062b25","#08483a","#10a878","#65f0c0","#123d32","#f2fff9"],
+        rojo: ["#300b19","#501126","#dc3155","#ff9aaa","#48152a","#fff7f9"],
+        dorado: ["#30200a","#513713","#c58b22","#ffe08a","#493514","#fffaf0"],
+        negro: ["#101014","#202027","#555566","#b9b9cc","#242430","#f8f8fb"],
+        rosa: ["#350d2a","#571342","#e34c9a","#ffadd9","#4c1839","#fff7fc"],
+        cyan: ["#052936","#074454","#08a9c7","#6cecff","#104252","#f2fdff"],
+        naranja: ["#351706","#55280b","#e87520","#ffc078","#4b2a14","#fffaf5"],
+        violeta: ["#17123c","#282064","#6555ed","#b8b0ff","#29245a","#f8f7ff"]
+    };
+
+    const c = temas[tema] || temas.azul;
+    const r = document.documentElement;
+
+    ["--navy","--navy2","--blue","--cyan","--ink","--paper"]
+        .forEach((v,i) => r.style.setProperty(v,c[i]));
+
+    localStorage.setItem("mary-tema",tema);
+}
+
+document.addEventListener("DOMContentLoaded", function () {
+    const guardado = localStorage.getItem("mary-tema");
+    if (guardado) cambiarTema(guardado);
+});
 </script>
 </body>
 </html>
@@ -493,7 +723,7 @@ app.MapPost("/clips/subir", async (HttpRequest request, IWebHostEnvironment envi
         if (!authorized)
             return Results.BadRequest(new { error = "Confirma que eres dueño del video o tienes autorización para editarlo y publicarlo." });
 
-        bool isRemote = mode == "directo";
+        bool isRemote = mode == "directo" || mode == "repeticion";
         bool automaticSelection = form["seleccion"].ToString().Equals("automatico", StringComparison.OrdinalIgnoreCase);
         string style = form["estilo"].ToString().ToLowerInvariant();
         if (style is not ("mezcla" or "gracioso" or "emocionante" or "sorpresa")) style = "mezcla";
@@ -1167,6 +1397,9 @@ TRANSCRIPCIÓN:
                         new { role = "system", content = "Eres MARY. Responde únicamente con el JSON solicitado y no inventes marcas de tiempo." },
                         new { role = "user", content = prompt }
                     },
+                    include_reasoning = false,
+                    reasoning_effort = "low",
+                    max_completion_tokens = 3000,
                     temperature = 0.2
                 };
 
@@ -1565,7 +1798,7 @@ app.MapPost("/live/iniciar", async (HttpRequest request, IWebHostEnvironment env
     {
         try
         {
-            string streamUrl = url;
+            string[] streamUrls = { url };
 
             if (plataforma)
             {
@@ -1582,7 +1815,7 @@ app.MapPost("/live/iniciar", async (HttpRequest request, IWebHostEnvironment env
                 yt.ArgumentList.Add("--no-playlist");
                 yt.ArgumentList.Add("--no-live-from-start");
                 yt.ArgumentList.Add("--format");
-                yt.ArgumentList.Add("best");
+                yt.ArgumentList.Add("bestvideo+bestaudio/best");
                 yt.ArgumentList.Add("--get-url");
                 yt.ArgumentList.Add(url);
 
@@ -1606,10 +1839,10 @@ app.MapPost("/live/iniciar", async (HttpRequest request, IWebHostEnvironment env
                     StringSplitOptions.RemoveEmptyEntries
                 );
 
-                if (urls.Length != 1)
-                    throw new Exception("La plataforma no entregó una señal LIVE compatible.");
+                if (urls.Length < 1 || urls.Length > 2)
+                    throw new Exception("La plataforma entregó una cantidad de señales no compatible.");
 
-                streamUrl = urls[0];
+                streamUrls = urls;
             }
 
             job.Status = "grabando";
@@ -1623,20 +1856,41 @@ app.MapPost("/live/iniciar", async (HttpRequest request, IWebHostEnvironment env
                 RedirectStandardOutput = true
             };
 
-            string[] argumentos =
+            var argumentos = new List<string>
             {
                 "-hide_banner",
                 "-loglevel", "error",
-                "-y",
-                "-i", streamUrl,
+                "-y"
+            };
+
+            foreach (string entrada in streamUrls)
+            {
+                argumentos.Add("-i");
+                argumentos.Add(entrada);
+            }
+
+            argumentos.AddRange(new[]
+            {
                 "-t", segundos.ToString(),
-                "-map", "0:v:0",
-                "-map", "0:a?",
+                "-map", "0:v:0"
+            });
+
+            if (streamUrls.Length == 2)
+            {
+                argumentos.AddRange(new[] { "-map", "1:a:0" });
+            }
+            else
+            {
+                argumentos.AddRange(new[] { "-map", "0:a?" });
+            }
+
+            argumentos.AddRange(new[]
+            {
                 "-c", "copy",
                 "-fs", "250M",
                 "-movflags", "+faststart",
                 archivo
-            };
+            });
 
             foreach (string argumento in argumentos)
                 ff.ArgumentList.Add(argumento);
