@@ -1811,13 +1811,21 @@ app.MapPost("/live/iniciar", async (HttpRequest request, IWebHostEnvironment env
                     RedirectStandardError = true
                 };
 
+                string? cookiesTempPath = null;
+
                 if (OperatingSystem.IsLinux())
                 {
                     const string cookiesPath = "/etc/secrets/youtube-cookies.txt";
                     if (File.Exists(cookiesPath))
                     {
+                        cookiesTempPath = Path.Combine(
+                            Path.GetTempPath(),
+                            $"mary-cookies-{Guid.NewGuid():N}.txt"
+                        );
+
+                        File.Copy(cookiesPath, cookiesTempPath, true);
                         yt.ArgumentList.Add("--cookies");
-                        yt.ArgumentList.Add(cookiesPath);
+                        yt.ArgumentList.Add(cookiesTempPath);
                     }
                 }
 
@@ -1836,7 +1844,18 @@ app.MapPost("/live/iniciar", async (HttpRequest request, IWebHostEnvironment env
                 Task<string> errores = extractor.StandardError.ReadToEndAsync();
 
                 using var limite = new CancellationTokenSource(TimeSpan.FromSeconds(90));
-                await extractor.WaitForExitAsync(limite.Token);
+                try
+                {
+                    await extractor.WaitForExitAsync(limite.Token);
+                }
+                finally
+                {
+                    if (cookiesTempPath is not null)
+                    {
+                        try { File.Delete(cookiesTempPath); } catch { }
+                        cookiesTempPath = null;
+                    }
+                }
 
                 string resultado = (await salida).Trim();
                 string errorYt = await errores;
