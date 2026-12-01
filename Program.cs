@@ -1844,7 +1844,7 @@ app.MapPost("/live/iniciar", async (HttpRequest request, IWebHostEnvironment env
                 Task<string> salida = extractor.StandardOutput.ReadToEndAsync();
                 Task<string> errores = extractor.StandardError.ReadToEndAsync();
 
-                using var limite = new CancellationTokenSource(TimeSpan.FromSeconds(90));
+                using var limite = new CancellationTokenSource(TimeSpan.FromMinutes(5));
                 try
                 {
                     await extractor.WaitForExitAsync(limite.Token);
@@ -1931,7 +1931,7 @@ app.MapPost("/live/iniciar", async (HttpRequest request, IWebHostEnvironment env
             Task<string> erroresFf = grabador.StandardError.ReadToEndAsync();
 
             using var tiempo = new CancellationTokenSource(
-                TimeSpan.FromSeconds(segundos + 120)
+                TimeSpan.FromSeconds(segundos + 300)
             );
 
             await grabador.WaitForExitAsync(tiempo.Token);
