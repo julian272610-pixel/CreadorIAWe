@@ -1,4 +1,4 @@
-using System.Collections.Concurrent;
+﻿using System.Collections.Concurrent;
 using System.Text;
 using System.Text.Json;
 using System.Diagnostics;
@@ -24,10 +24,11 @@ app.MapGet("/", () => Results.Content("""
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#06143b">
-<title>MARY | Tu estudio creativo con IA</title>
+<title>MARY | Generador de Clips</title>
 <style>
 :root{--navy:#06143b;--navy2:#081d50;--blue:#1263ee;--cyan:#28d7ff;--ink:#102451;--muted:#64748b;--line:#dce8fb;--paper:#f7faff}
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html{scroll-behavior:smooth}
 body{margin:0;font-family:Inter,Segoe UI,Arial,sans-serif;background:var(--navy);color:#fff}
 button,input,select,textarea{font:inherit}
@@ -193,210 +194,133 @@ textarea{min-height:110px;resize:vertical}
   .theme-toggle {top:14px;right:65px}
   .mary-theme-panel {top:65px;right:12px;width:min(270px,calc(100vw - 24px))}
 }
+
+/* MARY Generador de Clips: nueva interfaz principal */
+.menu-static{display:block;padding:14px 13px;color:#d9e8ff;font-size:14px;border-radius:12px;opacity:.9;cursor:default}
+.home-heading{padding:4px 0 22px;margin-bottom:20px;border-bottom:1px solid #e4edf8}
+.home-heading h1{font-size:clamp(30px,4vw,43px);color:#102b59;margin:15px 0 8px;letter-spacing:-1px}
+.home-heading p{color:#64748b;line-height:1.6;margin:0 0 10px}
+.home-heading strong{color:#1559b8;font-size:13px}
+#panel-clips{display:block!important;max-width:1050px;margin:0 auto}
+.work-area{margin-top:8px}
+.page{min-height:calc(100vh - 30px)}
+.platform-badges{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
+.platform{display:inline-flex;align-items:center;gap:8px;border-radius:10px;padding:9px 12px;font-size:12px;font-weight:850;color:#fff}
+.platform b{font-size:9px;letter-spacing:.6px;padding:4px 6px;border-radius:5px;background:#ffffff25}
+.platform.youtube{background:#d71920}.platform.tiktok{background:#111827}.platform.facebook{background:#1877f2}
+.clip-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:18px}
+.clip-result-item{min-width:0;padding:13px;border:1px solid #d6e4f5;border-radius:15px;background:#fff}
+.clip-result-item video{width:100%;max-height:420px;aspect-ratio:9/16;object-fit:contain;background:#08152d;border-radius:10px}
+.clip-result-detail{margin:8px 0;color:#23456f;font-size:12px;line-height:1.55}
+.clip-result-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.clip-result-actions label{font-size:12px;color:#29466e;font-weight:750}
+.results-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:20px;padding:13px;border:1px solid #cfe0f5;border-radius:12px;background:#f3f7ff;color:#173763}
+.results-toolbar label{font-size:13px;font-weight:800}
+@media(max-width:700px){.clip-results{grid-template-columns:1fr}.panel-grid{grid-template-columns:1fr}.home-heading h1{font-size:30px}.tool-panel{padding:16px!important}.panel-head{margin-bottom:12px}}
+
+
+/* MARY · diseño azul profesional basado en la referencia aprobada */
+#panel-clips{max-width:none!important;margin:0!important}
+#clipAviso:empty{display:none!important}
+body{background:#06143b;color:#fff}
+.site-header{position:fixed;inset:0 auto 0 0;width:210px;height:100vh;background:linear-gradient(180deg,#06194a,#020c29);border-right:2px solid #0879e8;box-shadow:5px 0 24px #00133f88;overflow:hidden}
+.header-inner{height:100%;padding:20px 12px;display:flex;flex-direction:column;align-items:stretch;gap:26px}
+.brand{justify-content:flex-start;gap:10px;color:#fff;font-size:30px;margin:0 8px 14px;letter-spacing:1px}.brand-mark{width:48px;height:48px;border-radius:14px;font-size:27px;box-shadow:0 0 22px #12bfff}.brand small{display:block;font-size:13px;letter-spacing:0;font-weight:600;color:#d8eaff;margin-top:2px}
+.main-nav{display:flex;flex-direction:column;align-items:stretch;gap:8px;margin:0;width:100%}.main-nav a,.menu-static{display:block;padding:15px 13px;border:1px solid transparent;border-radius:13px;color:#f0f6ff;font-size:15px}.main-nav a.current,.main-nav a:hover{background:linear-gradient(90deg,#087bff,#0646c9);border-color:#53d9ff;box-shadow:0 0 16px #078cff66}.menu-static{opacity:1;cursor:default}
+.mobile-toggle{display:none}.faith-side{margin-top:auto;text-align:center;padding:15px 5px 8px;color:#fff;font-size:19px;font-style:italic;line-height:1.25;text-shadow:0 2px 10px #007bff}.faith-side .cross{font-size:58px;color:#ffe47b;text-shadow:0 0 18px #ffc84b}.faith-side em{display:inline-block;color:#ffdf42;font-size:28px;margin-top:5px}.faith-side span{display:block;margin-top:15px;font-size:23px}
+.page{max-width:none;margin:0 0 0 210px;padding:14px 18px 20px;min-height:100vh;background:radial-gradient(ellipse at 45% 0,#0c43a4 0,transparent 42%),#071a4c}.mary-hero{min-height:235px;padding:28px 34px 25px 300px;grid-template-columns:minmax(0,1fr) 230px;gap:10px;border-radius:25px;background:radial-gradient(circle at 12% 80%,#138cff 0,transparent 28%),linear-gradient(110deg,#06205e,#0753c6 55%,#061849);border:1px solid #26bfff;box-shadow:0 10px 35px #00123e,inset 0 0 36px #168fff55;overflow:hidden}
+.hero-welcome{display:block;font-size:clamp(32px,4.3vw,58px);font-weight:950;font-style:italic;color:#fff;text-shadow:0 3px 8px #001d66}.hero-welcome b{color:#00e2ff}.mary-hero h1{font-size:clamp(30px,4vw,52px);line-height:1.05;margin:12px 0 8px;padding:8px 20px;border:2px solid #72eaff;border-radius:30px;background:linear-gradient(90deg,#075ce4,#1238ba);box-shadow:0 0 20px #19cfff;font-style:italic;letter-spacing:0}.mary-hero .hero-subtitle{margin:0;padding:0;border:0;background:none;box-shadow:none;font-size:clamp(15px,1.8vw,22px);font-style:italic;color:#fff}
+.hero-robot{position:absolute;left:30px;bottom:-6px;width:245px;height:225px;filter:drop-shadow(0 0 18px #1adfff)}.robot-head{position:absolute;top:0;left:35px;width:160px;height:135px;border:6px solid #c9f5ff;border-radius:48% 48% 40% 40%;background:linear-gradient(145deg,#fff,#82b9ec);box-shadow:0 0 0 4px #0759cf,inset -8px -8px 15px #3269a8}.robot-face{position:absolute;inset:15px 12px 18px;border-radius:42%;background:linear-gradient(145deg,#06143a,#0b2b70);display:flex;align-items:center;justify-content:center;gap:23px;box-shadow:inset 0 0 20px #1a7cff}.robot-face i{width:15px;height:24px;border-radius:50%;background:#20e6ff;box-shadow:0 0 13px #20e6ff}.robot-face b{position:absolute;width:36px;height:15px;bottom:17px;border-bottom:4px solid #27e4ff;border-radius:0 0 30px 30px}.robot-ear{position:absolute;top:40px;width:23px;height:49px;border:3px solid #c6f2ff;border-radius:9px;background:#5ba8e9}.robot-ear.left{left:-17px}.robot-ear.right{right:-17px}.robot-body{position:absolute;left:67px;bottom:0;width:105px;height:100px;border:4px solid #9eeaff;border-radius:32px 32px 20px 20px;background:linear-gradient(145deg,#fff,#5d9fe1);display:grid;place-items:center;color:#fff;font-size:38px}.robot-hand{position:absolute;right:5px;top:92px;font-size:48px}.hero-side-note{font-size:23px;line-height:1.1;font-weight:850;font-style:italic;color:#fff;text-align:center;transform:rotate(-5deg);text-shadow:0 2px 8px #00113e}.hero-side-note b{color:#ffe45b}.hero-people{display:flex;gap:8px;margin-top:13px;transform:rotate(5deg)}.hero-people span{padding:8px 13px;border:1px solid #66eaff;border-radius:14px;background:linear-gradient(100deg,#075ce4,#061d70);font-size:18px}.free-tag{position:absolute;right:115px;top:12px;padding:10px 18px;border:1px solid #ffe65e;border-radius:30px;background:#0638a8;color:#ffe849;font-weight:900}.user-tag{position:absolute;right:22px;top:13px;width:47px;height:47px;border:2px solid #8aeaff;border-radius:50%;background:#062d91;color:white;display:grid;place-items:center;font-size:28px}
+.work-area{margin-top:12px}.tool-panel{display:block!important;max-width:none;padding:0!important;border:0;background:transparent;box-shadow:none}.mary-work-grid{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:14px;align-items:stretch}.mary-left-column{display:flex;flex-direction:column;gap:14px}.mary-step-card,.mary-results-card{border:2px solid #82dfff;border-radius:22px;background:linear-gradient(145deg,#f8fcff,#cfe6ff);color:#092b78;padding:14px;box-shadow:0 7px 22px #001b57aa,inset 0 1px 0 #fff}.step-title{display:flex;align-items:center;gap:10px;margin-bottom:12px}.step-title b{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:linear-gradient(145deg,#1649c9,#061d77);border:3px solid #b7eaff;color:white;font-size:30px;box-shadow:0 0 13px #188bff}.step-title span{padding:8px 18px;border-radius:30px;background:linear-gradient(90deg,#075ce4,#052c9c);color:#fff;font-size:clamp(15px,1.6vw,22px);font-weight:900;box-shadow:0 0 14px #168cff}
+.source-tiles{display:grid;grid-template-columns:1fr 1.1fr 1fr;gap:9px}.source-tile{position:relative;min-height:145px;padding:12px 7px 10px;border:1px solid #73cfff;border-radius:17px;background:linear-gradient(145deg,#fff,#dcecff);color:#082f9d;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;box-shadow:0 4px 10px #0755b833}.source-tile:hover{border-color:#057cff;box-shadow:0 0 0 2px #28cfff,0 5px 15px #0755b855}.source-symbol{height:62px;display:grid;place-items:center;font-size:54px;font-weight:950}.film-symbol{width:78px;border:8px dotted #0872e9;border-radius:10px;color:#fff;background:linear-gradient(135deg,#26c8ff,#0752d9);font-size:35px}.platforms-symbol{display:flex;gap:5px;align-items:center}.platforms-symbol i{font-style:normal;display:grid;place-items:center;width:48px;height:42px;border-radius:10px;background:#e21b24;color:#fff;font-size:29px}.platforms-symbol i+ i{background:#101827}.source-tile strong{font-size:clamp(12px,1.25vw,17px);font-weight:950}.source-tile small{font-size:11px;font-weight:750;text-align:center}.folder-symbol{font-size:53px}.live-chip{position:absolute;top:-9px;right:6px;padding:4px 8px;border-radius:8px;background:#ed162b;color:#fff;font-size:10px;font-weight:950}.source-detail{margin-top:12px;padding:10px;border-radius:12px;background:#e8f3ff;border:1px solid #b9d9f8}.field-label{display:block;color:#0b347e;font-size:12px;font-weight:900;margin:8px 0 6px}.field{width:100%;padding:10px 12px;border:1px solid #b8d1ed;border-radius:11px;background:#fff;color:#17345f;font-size:13px}.field-help{font-size:11px;color:#526d91}.source-detail[hidden],#fuente-live[hidden],#fuente-directo[hidden]{display:none!important}
+.config-card{flex:1}.ai-choice-row{display:grid;grid-template-columns:1fr 1.2fr;gap:8px}.ai-feature{display:flex;align-items:center;gap:10px;min-width:0;padding:12px;border:1px solid #9bc8f0;border-radius:14px;background:linear-gradient(145deg,#fff,#e0efff);color:#092e80}.ai-feature strong{display:block;font-size:13px;line-height:1.2}.ai-feature small{display:block;margin-top:5px;color:#254a83;font-size:10px;line-height:1.35}.shield-icon{flex:none;width:54px;height:60px;display:grid;place-items:center;background:linear-gradient(145deg,#0c8dff,#082eaa);clip-path:polygon(50% 0,95% 17%,88% 70%,50% 100%,12% 70%,5% 17%);color:#fff;font-size:30px}.mini-robot{font-size:38px;flex:none}.ai-toggle{position:relative;cursor:pointer}.ai-toggle input{position:absolute;right:13px;top:12px;width:35px;height:19px;opacity:0;z-index:2;cursor:pointer}.ai-toggle i{margin-left:auto;flex:none;width:39px;height:22px;border-radius:20px;background:#9bb5d4;box-shadow:inset 0 1px 3px #456}.ai-toggle i:after{content:"";display:block;width:18px;height:18px;margin:2px;border-radius:50%;background:#fff;transition:.2s}.ai-toggle input:checked+i{background:#075de8}.ai-toggle input:checked+i:after{transform:translateX(17px)}.mary-settings-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;padding:11px;border:1px solid #a7c9ee;border-radius:15px;background:#e8f3ff}.mary-settings-row .field{font-weight:800}.mary-legal-row{margin-top:10px;padding:9px 11px;border-radius:11px;background:#edf6ff;border:1px solid #c2dcf6;color:#234675;font-size:10px}.mary-legal-row label{display:flex;gap:7px;align-items:center;font-weight:800}.mary-legal-row small{display:block;margin:5px 0 0 21px;color:#5c7190}.mary-analyze-button{width:100%;margin-top:12px;min-height:76px;border:2px solid #5ce8ff;border-radius:22px;background:linear-gradient(100deg,#087cff,#0738c6 65%,#061d83);box-shadow:0 6px 17px #005bdb88,inset 0 1px 0 #9cefff;color:#fff;font-size:clamp(19px,2vw,29px);font-weight:950;text-shadow:0 2px 5px #001e75;display:flex;align-items:center;justify-content:center;gap:15px}.mary-analyze-button span{font-size:45px}.mary-analyze-button b{font-size:32px}.mary-analyze-button:disabled{opacity:.65}.mary-hint{margin:10px 3px 0;color:#174181;font-size:12px;font-weight:800}.output{margin-top:8px;color:#b32222;font-size:12px;font-weight:800}.output:not(.visible){display:none}.output.visible{display:block}
+.mary-results-card{display:flex;flex-direction:column;min-height:100%;padding:13px}.results-heading{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:15px;background:linear-gradient(90deg,#075de2,#061f91);color:#fff;box-shadow:0 3px 10px #003b9c66}.results-heading>span{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:#fff;color:#0754d2;font-size:23px}.results-heading strong{font-size:clamp(15px,1.6vw,21px);flex:1}.results-heading label{display:flex;align-items:center;gap:5px;padding:8px 10px;border-radius:12px;background:#eaf5ff;color:#07328b;font-size:12px;font-weight:900;white-space:nowrap}.clip-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}.clip-result-item{min-width:0;padding:7px;border:1px solid #9cc9f3;border-radius:13px;background:#eaf4ff;box-shadow:0 3px 9px #164b8b22}.clip-result-item video{width:100%;height:clamp(100px,13vw,170px);aspect-ratio:16/9;object-fit:cover;background:#071a40;border-radius:9px}.clip-result-detail{margin:5px 2px;color:#23456f;font-size:10px;line-height:1.4}.clip-result-actions{display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap}.clip-result-actions label{font-size:10px;color:#143e85;font-weight:800}.download-link{display:block;text-align:center;flex:1;padding:7px 5px;border:1px solid #76baff;border-radius:9px;background:linear-gradient(180deg,#fff,#cce5ff);color:#0641b6;text-decoration:none;font-size:12px;font-weight:950}.results-toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:10px;padding:10px;border:1px solid #a6cdf2;border-radius:12px;background:#e8f3ff;color:#173763}.results-toolbar[hidden]{display:none}.results-toolbar label{font-size:11px;font-weight:800}.results-empty{margin:auto;padding:35px 12px;text-align:center;color:#496991;font-size:13px;font-weight:700}.clip-results:not(:empty)+.results-empty{display:none}.download-all-button{width:85%;align-self:center;margin-top:auto;padding:13px 10px;border:1px solid #66e8ff;border-radius:28px;background:linear-gradient(90deg,#075de8,#061f9e);color:#fff;font-size:16px;font-weight:950;box-shadow:0 4px 12px #0754d877}.bottom-tip{display:flex;align-items:center;gap:12px;margin-top:12px;padding:12px 22px;border:1px solid #3dbeff;border-radius:25px;background:linear-gradient(90deg,#06184c,#062d86,#06184c);box-shadow:0 4px 18px #001443}.bottom-tip>span{font-size:32px}.bottom-tip p{flex:1;margin:0;color:#fff;font-size:13px;font-weight:800}.bottom-tip p b{color:#ffdf42}.bottom-tip button{padding:11px 20px;border:1px solid #74eaff;border-radius:28px;background:linear-gradient(90deg,#087aff,#082eae);color:white;font-weight:900;white-space:nowrap}.site-footer{margin-left:210px;text-align:center;color:#a8c9f7;padding:10px;background:#041239}
+@media(max-width:1050px){.mary-hero{padding-left:230px;grid-template-columns:1fr 180px}.hero-robot{left:8px;transform:scale(.85);transform-origin:bottom left}.mary-work-grid{grid-template-columns:1fr}.mary-results-card{min-height:350px}.clip-result-item video{height:180px}}
+@media(max-width:760px){.site-header{position:relative;width:100%;height:auto;inset:auto;overflow:visible}.header-inner{height:auto;padding:10px 13px;flex-direction:row;align-items:center;gap:10px}.brand{font-size:23px;margin:0}.brand-mark{width:39px;height:39px}.brand small{font-size:10px}.main-nav{display:none;position:absolute;top:62px;left:10px;right:10px;width:auto;padding:9px;background:#071a49;border:1px solid #245ba0;border-radius:14px;flex-direction:column;z-index:200}.main-nav.open{display:flex}.mobile-toggle{display:block;margin-left:auto;border:1px solid #3d9de9;border-radius:10px;padding:9px 12px;background:#103b85;color:#fff}.faith-side{display:none}.page{margin:0;padding:10px 10px 15px}.site-footer{margin:0}.mary-hero{min-height:185px;padding:22px 15px 18px 145px;grid-template-columns:1fr;border-radius:18px}.hero-robot{left:-22px;bottom:-18px;transform:scale(.65);transform-origin:bottom left;opacity:.95}.hero-welcome{font-size:clamp(25px,6vw,39px)}.mary-hero h1{font-size:clamp(20px,5vw,34px);padding:7px 10px}.mary-hero .hero-subtitle{font-size:12px}.hero-side-note{display:none}.free-tag{top:7px;right:55px;padding:5px 8px;font-size:9px}.user-tag{right:8px;top:7px;width:35px;height:35px;font-size:20px}.work-area{margin-top:10px}.mary-step-card,.mary-results-card{padding:10px;border-radius:16px}.step-title b{width:38px;height:38px;font-size:23px}.step-title span{font-size:14px;padding:8px 12px}.source-tiles{gap:6px}.source-tile{min-height:118px;padding:8px 3px}.source-symbol{height:47px;font-size:39px}.film-symbol{width:58px;font-size:25px;border-width:6px}.platforms-symbol i{width:34px;height:32px;font-size:22px}.source-tile strong{font-size:11px}.source-tile small{font-size:9px}.live-chip{font-size:7px;padding:3px}.ai-choice-row{grid-template-columns:1fr}.ai-feature{padding:9px}.shield-icon{width:43px;height:49px}.mary-settings-row{grid-template-columns:1fr 1fr;padding:8px}.mary-settings-row .field{font-size:11px;padding:9px 7px}.mary-legal-row{font-size:9px}.mary-analyze-button{min-height:58px;font-size:17px;gap:7px}.mary-analyze-button span{font-size:31px}.mary-analyze-button b{font-size:22px}.results-heading{gap:6px;padding:7px}.results-heading strong{font-size:14px}.results-heading label{font-size:9px;padding:6px}.clip-results{gap:7px}.clip-result-item{padding:5px}.clip-result-item video{height:120px}.download-link{font-size:10px}.download-all-button{width:100%;font-size:13px}.bottom-tip{padding:9px;gap:7px}.bottom-tip>span{font-size:23px}.bottom-tip p{font-size:10px}.bottom-tip button{padding:8px 10px;font-size:10px}}
+@media(max-width:390px){.mary-settings-row{grid-template-columns:1fr}.source-tile{min-height:105px}.clip-result-item video{height:100px}.hero-robot{opacity:.5}}
+
 </style>
 </head>
 <body>
 <header class="site-header">
   <div class="header-inner">
-    <a class="brand" href="#inicio"><span class="brand-mark">M</span> MARY</a>
+    <a class="brand" href="#inicio"><span class="brand-mark">▶</span><span>MARY<small>Mi espacio creativo</small></span></a>
     <nav class="main-nav" id="mainNav">
-  <a class="current" href="#inicio">Inicio</a>
-  <a href="#herramientas" onclick="abrirHerramienta('clips')">Sacar clips</a>
-</nav>
-<button class="theme-toggle" type="button" onclick="document.getElementById('mary-temas').classList.toggle('theme-open')" aria-label="Cambiar tema">ðŸŽ¨</button>
-<button class="mobile-toggle" onclick="document.getElementById('mainNav').classList.toggle('open')">â˜°</button>
+      <a class="current" href="#area-herramienta">⌂　Inicio</a>
+      <span class="menu-static">◷　Maciel</span>
+      <span class="menu-static">▱　Julianny</span>
+      <span class="menu-static">⚙　Configuración</span>
+      <span class="menu-static">ⓘ　Ayuda</span>
+    </nav>
+    <button class="mobile-toggle" type="button" aria-label="Abrir menú" onclick="document.getElementById('mainNav').classList.toggle('open')">☰</button>
+    <div class="faith-side"><div class="cross">✝</div><strong>Este proyecto<br>está en las manos<br><em>de Dios</em></strong><span>✧　📖　✧</span></div>
   </div>
 </header>
 
-<main class="page">
-<aside class="mary-theme-panel" id="mary-temas">
-  <div class="theme-title">PERSONALIZA MARY</div>
-  <p>Elige tu estilo favorito</p>
-  <div class="theme-list">
-    <button type="button" class="theme-option" onclick="cambiarTema('azul')"><span style="background:linear-gradient(135deg,#06143b,#1263ee,#28d7ff)"></span> Azul espacial</button>
-    <button type="button" class="theme-option" onclick="cambiarTema('morado')"><span style="background:linear-gradient(135deg,#190b35,#8139e8,#d6a5ff)"></span> Morado galÃ¡ctico</button>
-    <button type="button" class="theme-option" onclick="cambiarTema('verde')"><span style="background:linear-gradient(135deg,#062b25,#10a878,#65f0c0)"></span> Verde esmeralda</button>
-    <button type="button" class="theme-option" onclick="cambiarTema('rojo')"><span style="background:linear-gradient(135deg,#300b19,#dc3155,#ff9aaa)"></span> Rojo intenso</button>
-    <button type="button" class="theme-option" onclick="cambiarTema('dorado')"><span style="background:linear-gradient(135deg,#30200a,#c58b22,#ffe08a)"></span> Dorado elegante</button>
-    <button type="button" class="theme-option" onclick="cambiarTema('negro')"><span style="background:linear-gradient(135deg,#101014,#555566,#b9b9cc)"></span> Negro moderno</button>
-    <button type="button" class="theme-option" onclick="cambiarTema('rosa')"><span style="background:linear-gradient(135deg,#350d2a,#e34c9a,#ffadd9)"></span> Rosa creativo</button>
-    <button type="button" class="theme-option" onclick="cambiarTema('cyan')"><span style="background:linear-gradient(135deg,#052936,#08a9c7,#6cecff)"></span> Cian tecnolÃ³gico</button>
-    <button type="button" class="theme-option" onclick="cambiarTema('naranja')"><span style="background:linear-gradient(135deg,#351706,#e87520,#ffc078)"></span> Naranja energÃ­a</button>
-    <button type="button" class="theme-option" onclick="cambiarTema('violeta')"><span style="background:linear-gradient(135deg,#17123c,#6555ed,#b8b0ff)"></span> Violeta brillante</button>
-  </div>
-</aside>
-  <section class="hero" id="inicio">
+<main class="page" id="inicio">
+  <section class="hero mary-hero">
     <div class="hero-copy">
-      <span class="pill">✦ TU ESTUDIO CREATIVO CON INTELIGENCIA ARTIFICIAL</span>
-      <h1>MARY</h1>
-      <div class="hero-subtitle">Tu extractor inteligente de clips</div>
-      <p class="hero-tagline">Corta tus videos y <span>crea clips.</span></p>
-      <p class="hero-description">Un solo lugar para encontrar inspiración, crear imágenes, preparar videos y transformar tus ideas en contenido para tus redes.</p>
+      <span class="hero-welcome">¡Bienvenido a <b>MARY!</b></span>
+      <h1>Generador de Clips</h1>
+      <p class="hero-subtitle">Convierte tus videos en clips virales con IA</p>
     </div>
-    <div class="hero-art" aria-hidden="true">
-      <div class="robot">
-        <div class="robot-ear left"></div><div class="robot-ear right"></div>
-        <div class="robot-head"><div class="robot-face"><i class="robot-eye"></i><i class="robot-eye"></i><i class="robot-smile"></i></div></div>
-        <div class="robot-body"></div><div class="robot-badge">M</div>
-        <div class="float-icon one">✦</div><div class="float-icon two">▣</div><div class="float-icon three">♫</div>
-      </div>
-    </div>
+    <div class="hero-robot" aria-hidden="true"><div class="robot-head"><div class="robot-face"><i></i><i></i><b></b></div><span class="robot-ear left"></span><span class="robot-ear right"></span></div><div class="robot-body"><span>▶</span></div><span class="robot-hand">👍</span></div>
+    <div class="hero-side-note">Tus mejores<br>momentos en<br><b>clips increíbles</b><div class="hero-people"><span>Maciel</span><span>Julianny</span></div></div>
+    <div class="free-tag">👑 Versión Gratuita</div><div class="user-tag">●</div>
   </section>
-
-  <section id="herramientas">
-    <div class="section-heading">
-      <div><div class="section-kicker">CENTRO DE CREACIÓN</div><h2>¿Qué quieres hacer hoy?</h2><p>Todo lo que necesitas para sacar clips de videos.</p></div>
-    </div>
-    <div class="tools-grid">
-<button class="tool-card" onclick="abrirHerramienta('clips')">
-        <span class="tool-icon">✂️</span>
-        <span class="tool-copy"><h3>Sacar clips</h3><p>Sube un video o pega un enlace directo autorizado para preparar varios cortes.</p><span class="tool-points"><span>Subir video</span><span>Enlace directo</span><span>Descargas MP4 individuales</span></span></span>
-        <span class="tool-action">Sacar clips →</span>
-      </button>
-    </div>
-  </section>
-
-  <section class="benefits" aria-label="Ventajas de MARY">
-    <div class="benefit"><b>ϟ</b><span>Rápido<br>y fácil</span></div>
-    <div class="benefit"><b>♢</b><span>Herramientas<br>inteligentes</span></div>
-    <div class="benefit"><b>⇩</b><span>Guarda tus<br>creaciones</span></div>
-    <div class="benefit"><b>▣</b><span>Desde cualquier<br>dispositivo</span></div>
-  </section>
-  <div class="bottom-cta">Convierte tus ideas en contenido <span>increíble.</span> <button class="cta-button" onclick="abrirHerramienta('clips')">🚀 ¡Comienza ahora!</button></div>
 
   <section class="work-area" id="area-herramienta">
-    <section class="tool-panel" id="panel-clips">
-      <div class="panel-head"><div><div class="section-kicker">HERRAMIENTA 02</div><h2>✂️ Sacar clips de video</h2><p>Selecciona cómo quieres proporcionar el video.</p></div><button class="close-panel" onclick="cerrarPanel()">✕ Cerrar</button></div>
+    <section class="tool-panel visible" id="panel-clips">
+      <div class="mary-work-grid">
+        <div class="mary-left-column">
+          <section class="mary-step-card">
+            <div class="step-title"><b>1</b><span>Ingresa tu video o enlace</span></div>
+            <div class="source-mode-state" hidden aria-hidden="true">
+              <input type="radio" name="fuenteClip" value="subir" checked>
+              <input type="radio" name="fuenteClip" value="directo">
+            </div>
+            <div class="source-tiles">
+              <button class="source-tile" type="button" onclick="seleccionarFuenteMary('subir')"><span class="source-symbol film-symbol">▶</span><strong>Seleccionar Video</strong><small>(Archivo de tu PC)</small></button>
+              <button class="source-tile" type="button" onclick="seleccionarFuenteMary('directo')"><span class="source-symbol platforms-symbol"><i>▶</i><i>♪</i></span><strong>Pegar Enlace</strong><small>YouTube, TikTok y Facebook</small><span class="live-chip">● EN DIRECTO　 LIVE</span></button>
+            </div>
+            <div id="fuente-subir" class="source-detail"><label class="field-label" for="archivoClip">Selecciona uno o varios videos</label><input class="field" id="archivoClip" type="file" multiple accept="video/mp4,video/quicktime,video/webm,video/x-matroska,video/x-msvideo"></div>
+            <div id="fuente-directo" class="source-detail" hidden><label class="field-label" for="plataformaClip">Plataforma</label><select class="field" id="plataformaClip"><option value="youtube">YouTube</option><option value="tiktok">TikTok</option><option value="facebook">Facebook</option><option value="otro">Otro enlace compatible</option></select><label class="field-label" for="enlaceClip">Pega el enlace del video</label><input class="field" id="enlaceClip" type="url" placeholder="Pega aquí tu enlace de YouTube, TikTok o Facebook"><p class="field-help">Solo se procesan enlaces accesibles y cuyo uso tengas autorizado.</p></div>
+            <div id="fuente-live" hidden class="source-detail"><label class="field-label" for="enlaceLive">Enlace de la transmisión LIVE</label><input class="field" id="enlaceLive" type="url" placeholder="https://..."><label class="field-label" for="minutosLive">Tiempo de captura</label><select class="field" id="minutosLive"><option value="1">1 minuto</option><option value="5" selected>5 minutos</option><option value="10">10 minutos</option></select><button class="primary-button" type="button" id="botonLive" onclick="iniciarCapturaLive()">Iniciar captura LIVE</button><div id="estadoLive" class="panel-note">La disponibilidad depende de la plataforma.</div></div>
+          </section>
 
-<div class="radio-row">
-  <label class="radio-pill">
-    <input type="radio" name="fuenteClip" value="subir" checked onchange="cambiarFuenteClip()">
-    Subir video
-  </label>
-  <label class="radio-pill">
-    <input type="radio" name="fuenteClip" value="directo" onchange="cambiarFuenteClip()">
-    Video normal por enlace
-  </label>
-  <label class="radio-pill">
-    <input type="radio" name="fuenteClip" value="repeticion" onchange="cambiarFuenteClip()">
-    Repeticion de LIVE anterior
-  </label>
-  <label class="radio-pill">
-    <input type="radio" name="fuenteClip" value="live" onchange="cambiarFuenteClip()">
-    Capturar LIVE en tiempo real
-  </label>
-</div>
-
-<div id="fuente-subir">
-  <label class="field-label" for="archivoClip">Selecciona un video de tu dispositivo</label>
-  <input class="field" id="archivoClip" type="file" accept="video/mp4,video/quicktime,video/webm,video/x-matroska,video/x-msvideo">
-</div>
-
-<div id="fuente-directo" hidden>
-  <label class="field-label" for="plataformaClip">Selecciona la plataforma</label>
-  <select class="field" id="plataformaClip">
-    <option value="youtube">YouTube</option>
-    <option value="facebook">Facebook</option>
-    <option value="tiktok">TikTok</option>
-    <option value="otro">Otro enlace compatible</option>
-  </select>
-
-  <label class="field-label" for="enlaceClip">Pega el enlace del video o transmisión</label>
-  <input class="field" id="enlaceClip" type="url" placeholder="https://...">
-
-  <p class="field-help">
-    Puedes usar enlaces públicos de YouTube, Facebook y TikTok.
-    El acceso a transmisiones en vivo depende de las restricciones de cada plataforma.
-  </p>
-</div>
-<div id="fuente-live" hidden>
-  <label class="field-label" for="enlaceLive">Enlace de la transmision LIVE</label>
-  <input class="field" id="enlaceLive" type="url" placeholder="https://...">
-  <label class="field-label" for="minutosLive">Tiempo de captura</label>
-  <select class="field" id="minutosLive">
-    <option value="1">1 minuto</option>
-    <option value="5" selected>5 minutos</option>
-    <option value="10">10 minutos</option>
-  </select>
-  <p class="field-help">La disponibilidad depende de que la plataforma permita acceder a la transmision.</p>
-  <button class="primary-button" type="button" id="botonLive" onclick="iniciarCapturaLive()">Iniciar captura LIVE</button>
-  <div id="estadoLive" class="panel-note">La grabacion se enviara automaticamente al extractor cuando termine.</div>
-</div>
-<div class="panel-grid">
-        <div><label class="field-label" for="modoCorteClip">¿Cómo quieres seleccionar los momentos?</label><select id="modoCorteClip" class="field" onchange="cambiarModoCorteClip()"><option value="automatico" selected>🤖 Automático: mejores momentos con IA</option><option value="manual">✂️ Manual: cortes consecutivos</option></select></div>
-        <div id="estiloCorteContenedor"><label class="field-label" for="estiloCorteClip">¿Qué momentos debe buscar MARY?</label><select id="estiloCorteClip" class="field"><option value="mezcla" selected>🔥 Mezcla: graciosos y emocionantes</option><option value="gracioso">😂 Risas y momentos graciosos</option><option value="emocionante">❤️ Emocionantes y emotivos</option><option value="sorpresa">😲 Sorpresas y reacciones</option></select></div>
-        <div id="inicioClipContenedor" hidden><label class="field-label" for="inicioClip">Comenzar en (segundos)</label><input class="field" id="inicioClip" type="number" min="0" step="0.5" value="0" placeholder="Ej. 45" oninput="actualizarMaximoClips()"></div>
-        <div><label class="field-label" for="duracionClip">Duración de cada clip</label><select id="duracionClip" class="field" onchange="actualizarMaximoClips()"><option value="15">15 segundos</option><option value="30" selected>30 segundos</option><option value="60">60 segundos</option></select></div>
-        <div><label class="field-label" for="cantidadClips">¿Cuántos clips quieres?</label><input class="field" id="cantidadClips" type="number" min="1" max="20" value="3" step="1"></div>
-        <div><label class="field-label" for="formatoClip">Formato</label><select id="formatoClip" class="field"><option value="9:16">Vertical 9:16</option><option value="1:1">Cuadrado 1:1</option><option value="16:9">Horizontal 16:9</option></select></div>
-        <div><label class="field-label" for="calidadClip">Calidad de exportación</label><select id="calidadClip" class="field"><option value="normal" selected>Normal · 720p</option><option value="alta">Alta calidad · 1080p</option></select><p class="field-help">La calidad final también depende de la resolución del video original.</p></div>
-      </div>
-      <div id="maximoClips" class="panel-note">La IA analizará el video y buscará momentos de humor, emoción, sorpresa y reacciones. MARY puede crear hasta 20 clips por proceso.</div>
-      <video id="videoAnalisisClip" hidden muted playsinline preload="metadata"></video>
-      <label class="field-label consent-row"><input id="clipAutorizado" type="checkbox"> Confirmo que soy dueño del video o tengo permiso para editarlo y publicarlo.</label>
-      <div class="panel-note">El modo automático analiza el audio y las imágenes con Gemini para proponer momentos destacados. Los resultados son sugerencias: no garantizan viralidad. El modo manual conserva los cortes consecutivos. El análisis automático usa tu cuota de Gemini y envía temporalmente el video a Google para analizarlo; MARY solicita borrar el archivo al terminar.</div>
-      <div id="clipAviso" class="output"></div>
-      <button class="primary-button" id="botonClip" style="margin-top:16px" onclick="prepararClip()">✂️ Crear clips MP4</button>
-    </section>
-
-    <section class="tool-panel" id="panel-buscador">
-      <div class="panel-head"><div><div class="section-kicker">HERRAMIENTA 01</div><h2>🔎 Buscador IA</h2><p>Entra a cualquiera de las herramientas creativas de MARY desde este mismo espacio.</p></div><button class="close-panel" onclick="cerrarPanel()">✕ Cerrar</button></div>
-
-      <div class="subtool-grid">
-    <button class="subtool-card" onclick="elegirTipo('Buscador IA')">
-        <span>✨</span>
-        <strong>Asistente de MARY</strong>
-        <small>Escribe lo que necesitas y MARY te ayudará.</small>
-    </button>
-</div>
-    <span>✨</span>
-    <strong>Asistente de MARY</strong>
-    <small>Escribe lo que necesitas y MARY te ayudará.</small>
-</button>><span>🖼️</span><strong>Buscar imágenes</strong><small>Encuentra imágenes y revisa sus fuentes y licencias.</small></button>
-      </div>
-
-      <div class="panel-grid nested-workspace">
-        <div class="nested-box" id="bloque-busqueda-imagenes">
-          <h3>🔍 Buscar imágenes</h3>
-          <p>Escribe qué imagen quieres encontrar. Se mostrarán resultados de Openverse con información de la fuente y licencia.</p>
-          <label class="field-label" for="buscarImagen">¿Qué imagen deseas buscar?</label>
-          <input class="field" id="buscarImagen" placeholder="Ejemplo: paisajes de montañas al amanecer">
-          <button class="primary-button" style="margin-top:12px" onclick="buscarImagenes()">⌕ Buscar imágenes</button>
-          <div class="panel-note">Revisa siempre la licencia, atribución y condiciones de cada imagen antes de publicarla.</div>
-          <div id="resultadosImagenes" class="image-results"></div>
+          <section class="mary-step-card config-card">
+            <div class="step-title"><b>2</b><span>Configura el análisis</span></div>
+            <div class="ai-choice-row">
+              <div class="ai-feature"><span class="shield-icon">©</span><div><strong>Uso responsable</strong><small>Utiliza videos propios o con permiso de sus titulares.</small></div></div>
+              <label class="ai-feature ai-toggle"><span class="mini-robot">🤖</span><div><strong>Deja que la IA elija los mejores momentos</strong><small>Detecta escenas emocionantes, divertidas o sorprendentes.</small></div><input type="checkbox" id="iaMaryToggle" checked onchange="document.getElementById('modoCorteClip').value=this.checked?'automatico':'manual';cambiarModoCorteClip()"><i></i></label>
+            </div>
+            <div class="mary-settings-row">
+              <div><label class="field-label" for="cantidadClips">¿Cuántos clips quieres?</label><select class="field" id="cantidadClips"><option value="1">1 clip</option><option value="3" selected>3 clips</option><option value="5">5 clips</option><option value="10">10 clips</option><option value="15">15 clips</option><option value="20">20 clips</option></select></div>
+              <div><label class="field-label" for="duracionClip">Duración de cada clip</label><select class="field" id="duracionClip"><option value="15">15 segundos</option><option value="30" selected>30 segundos</option><option value="45">45 segundos</option><option value="60">1 minuto</option><option value="90">1 minuto 30 segundos</option><option value="120">2 minutos</option><option value="180">3 minutos</option><option value="300">5 minutos</option><option value="600">10 minutos</option></select></div>
+            </div>
+            <div class="mary-legal-row"><label><input type="checkbox" id="clipAutorizado"> Confirmo que soy dueño del video o tengo permiso para editarlo y publicarlo.</label><small>La IA no puede garantizar que un video esté libre de derechos de autor o reclamaciones.</small></div>
+            <div id="maximoClips" class="panel-note" hidden>La IA buscará los mejores momentos.</div>
+            <div id="modoCorteContenedor" hidden><select id="modoCorteClip"><option value="automatico" selected>Automático</option><option value="manual">Manual</option></select><select id="estiloCorteClip"><option value="mezcla" selected>Mezcla</option><option value="gracioso">Gracioso</option><option value="emocionante">Emocionante</option><option value="sorpresa">Sorpresa</option></select><div id="estiloCorteContenedor"><select id="estiloCorteClipExtra"><option value="mezcla">Mezcla</option></select></div><div id="inicioClipContenedor" hidden><input id="inicioClip" type="number" min="0" value="0"></div><select id="formatoClip"><option value="9:16" selected>Vertical 9:16</option><option value="1:1">Cuadrado 1:1</option><option value="16:9">Horizontal 16:9</option></select><select id="calidadClip"><option value="normal" selected>Normal · 720p</option><option value="alta">Alta calidad · 1080p</option></select></div>
+            <video id="videoAnalisisClip" hidden muted playsinline preload="metadata"></video>
+            <div id="clipAviso" class="output" role="status" aria-live="polite"></div>
+            <button class="mary-analyze-button" id="botonClip" onclick="prepararClip()"><span>⌕</span> Analizar y Extraer Clips <b>➜</b></button>
+            <p class="mary-hint">ⓘ　La IA encontrará los momentos más emocionantes de tu video.</p>
+          </section>
         </div>
 
-        <div class="nested-box" id="bloque-generador">
-          <h3>✦ Crear con MARY</h3>
-          <p>Selecciona qué deseas crear y describe tu idea. MARY preparará el contenido con Gemini.</p>
-          <label class="field-label" for="tipoContenido">¿Qué quieres crear?</label>
-          <select id="tipoContenido" class="field">
-            <option value="Buscador IA">Preguntar a MARY</option>
-            <option value="Prompt para imagen">Crear imagen (prompt)</option>
-            <option value="Guion de video con audio">Video con audio (guion y escenas)</option>
-            <option value="Crear prompts">Crear o mejorar prompts</option>
-            <option value="Reflexión motivacional">Reflexiones y mensajes</option>
-            <option value="Podcast">Podcast</option>
-            <option value="Historia o frutinovela">Historias y frutinovelas</option>
-            <option value="Guion para TikTok y Facebook">Guiones para TikTok y Facebook</option>
-          </select>
-          <label class="field-label" for="temaContenido">Escribe tu tema o idea</label>
-          <textarea id="temaContenido" placeholder="Ejemplo: una reflexión sobre nunca rendirse y seguir luchando por la familia..."></textarea>
-          <div class="panel-grid">
-            <div><label class="field-label" for="duracionContenido">Duración (para guiones)</label><select class="field" id="duracionContenido"><option>15 segundos</option><option selected>30 segundos</option><option>60 segundos</option></select></div>
-            <div><label class="field-label" for="vozContenido">Voz sugerida</label><select class="field" id="vozContenido"><option>Voz cálida masculina</option><option>Voz cálida femenina</option><option>Voz motivadora</option><option>Sin narración</option></select></div>
-          </div>
-          <button class="primary-button" style="margin-top:16px" onclick="generarContenido()">✦ Generar con MARY</button>
-          <div id="resultadoContenido" class="output"></div>
-          <div class="panel-note">La creación de imágenes entrega el prompt; el video con audio entrega el guion y el plan de sonido. Para generar imágenes visuales o exportar un MP4 final hay que conectar servicios de imagen, voz y edición.</div>
-        </div>
+        <section class="mary-results-card">
+          <div class="results-heading"><span>▶</span><strong>Tus Clips Extraídos</strong><label><input type="checkbox" id="seleccionarTodosClips" onchange="seleccionarTodosResultados(this.checked)"> Seleccionar Todo</label></div>
+          <div id="resultadosClips" class="clip-results"></div>
+          <div class="results-toolbar" id="resultsToolbar" hidden><label><input type="checkbox" onchange="seleccionarTodosResultados(this.checked)"> Seleccionar todos los clips</label><button class="secondary-button" type="button" onclick="descargarSeleccionados()">Descargar seleccionados</button></div>
+          <button class="download-all-button" type="button" onclick="descargarTodosLosClips()">⬇　Descargar Todos los Clips</button>
+          <p class="results-empty" id="resultsEmpty">Tus clips aparecerán aquí cuando termine el análisis.</p>
+        </section>
       </div>
     </section>
   </section>
-
-
+  <div class="bottom-tip"><span>💡</span><p><b>Consejo:</b> Activa la opción de IA para que MARY elija automáticamente los mejores momentos.</p><button type="button" onclick="document.getElementById('archivoClip').click()">⭐ ¡Empieza ahora!</button></div>
 </main>
-<footer class="site-footer" id="ayuda">MARY · Tu extractor inteligente de clips</footer>
+<footer class="site-footer" id="ayuda">MARY · Este proyecto está en las manos de Dios</footer>
 
 <script>
 function irA(id){document.getElementById(id).scrollIntoView({behavior:'smooth'});document.getElementById('mainNav').classList.remove('open')}
@@ -452,11 +376,11 @@ function actualizarMaximoClips(){
   const info=document.getElementById('maximoClips');
   const cantidad=document.getElementById('cantidadClips');
   if(document.getElementById('modoCorteClip').value==='automatico'){
-    info.textContent='La IA analizará el video y buscará hasta '+cantidad.value+' momentos de '+document.getElementById('duracionClip').value+' segundos. Máximo: 20 clips.';
+    info.textContent='La IA analizará el video y buscará hasta '+cantidad.value+' momentos de '+document.getElementById('duracionClip').value+' segundos. Máximo: 20 clips por video y proceso.';
     cantidad.max='20';return;
   }
   if(!Number.isFinite(duracionDetectadaClip)||duracionDetectadaClip<=0){
-    info.textContent='La duración se comprobará en el servidor al procesar. Máximo: 20 clips por proceso.';
+    info.textContent='La duración se comprobará en el servidor al procesar. Máximo: 20 clips por video y proceso.';
     cantidad.max='20';return;
   }
   const inicio=Math.max(0,Number(document.getElementById('inicioClip').value)||0);
@@ -471,6 +395,23 @@ function actualizarMaximoClips(){
 document.getElementById('videoAnalisisClip').addEventListener('loadedmetadata',()=>{duracionDetectadaClip=document.getElementById('videoAnalisisClip').duration;actualizarMaximoClips()});
 document.getElementById('videoAnalisisClip').addEventListener('error',()=>{duracionDetectadaClip=null;document.getElementById('maximoClips').textContent='No se pudo leer la duración desde el navegador. El servidor comprobará el enlace al procesarlo.'});
 document.getElementById('archivoClip').addEventListener('change',analizarFuenteClip);
+
+function seleccionarFuenteMary(tipo){
+  const selector=document.querySelector('input[name="fuenteClip"][value="'+tipo+'"]');
+  if(!selector){console.error('No se encontró el modo de entrada:',tipo);return;}
+  selector.checked=true;
+  cambiarFuenteClip();
+  if(tipo==='subir'){
+    const entrada=document.getElementById('archivoClip');
+    entrada.click();
+  }
+  if(tipo==='directo'){
+    const campo=document.getElementById('enlaceClip');
+    campo.focus();
+    campo.scrollIntoView({behavior:'smooth',block:'center'});
+  }
+}
+
 document.getElementById('enlaceClip').addEventListener('change',analizarFuenteClip);
 document.getElementById('duracionClip').addEventListener('change',actualizarMaximoClips);
 document.getElementById('inicioClip').addEventListener('input',actualizarMaximoClips);
@@ -558,48 +499,79 @@ async function prepararClip(){
   const boton=document.getElementById('botonClip');
   const seleccion=document.getElementById('modoCorteClip').value;
   const automatico=seleccion==='automatico';
+  const archivos=fuente==='subir'?Array.from(document.getElementById('archivoClip').files):[];
   aviso.classList.add('visible');
   if(!document.getElementById('clipAutorizado').checked){aviso.textContent='Confirma que eres dueño del video o tienes permiso para editarlo y publicarlo.';return;}
+  if(fuente==='subir' && archivos.length===0){aviso.textContent='Selecciona al menos un video antes de continuar.';return;}
+  if(fuente!=='subir' && fuente!=='live' && !document.getElementById('enlaceClip').value.trim()){aviso.textContent='Pega el enlace del video.';return;}
+  if(fuente==='live'){aviso.textContent='Usa primero el botón de captura LIVE.';return;}
+
   const inicio=document.getElementById('inicioClip').value||'0';
   const duracion=document.getElementById('duracionClip').value;
   const cantidad=document.getElementById('cantidadClips').value||'1';
   const formato=document.getElementById('formatoClip').value;
-  if(!Number.isInteger(Number(cantidad))||Number(cantidad)<1||Number(cantidad)>20){aviso.textContent='Elige entre 1 y 20 clips por proceso.';return;}
-  const datos=new FormData();
-  datos.append('modo',fuente);datos.append('seleccion',seleccion);datos.append('estilo',document.getElementById('estiloCorteClip').value);datos.append('inicio',inicio);datos.append('duracion',duracion);datos.append('cantidad',cantidad);datos.append('formato',formato);datos.append('calidad',document.getElementById('calidadClip').value);datos.append('autorizado','true');
-  if(fuente==='subir'){
-    const archivo=document.getElementById('archivoClip').files[0];
-    if(!archivo){aviso.textContent='Selecciona un video antes de continuar.';return;}
-    datos.append('video',archivo);
-  }else{
-    const url=document.getElementById('enlaceClip').value.trim();
-    if(!url){aviso.textContent='Pega el enlace directo del video.';return;}
-    datos.append('url',url);
-  }
-  boton.disabled=true;boton.textContent=automatico?'🤖 Analizando momentos...':'⏳ Creando clips...';
-  aviso.textContent=automatico?'MARY está analizando el video para encontrar los momentos más graciosos, emocionantes o sorprendentes. Puede tardar unos minutos.':'MARY está creando los cortes consecutivos. No cierres esta página.';
+  if(!Number.isInteger(Number(cantidad))||Number(cantidad)<1||Number(cantidad)>20){aviso.textContent='Elige entre 1 y 20 clips por video.';return;}
+
+  const resultados=document.getElementById('resultadosClips');
+  const toolbar=document.getElementById('resultsToolbar');
+  resultados.innerHTML='';
+  toolbar.hidden=true;
+  const fuentes=fuente==='subir'?archivos:[null];
+  let totalCreados=0;
+  boton.disabled=true;
   try{
-    const respuesta=await fetch('/clips/subir',{method:'POST',body:datos});
-    const resultado=await respuesta.json();
-    if(!respuesta.ok)throw new Error(resultado.detail||resultado.error||'No se pudo procesar el video.');
-    aviso.textContent='¡MARY creó '+resultado.clipsCreados+' clips de '+duracion+' segundos en calidad '+(resultado.calidad==='alta'?'alta (1080p)':'normal (720p)')+(resultado.seleccion==='automatico'?' seleccionados por IA.':'')+'. Descarga cada archivo MP4 por separado:';
-    const lista=document.createElement('div');lista.className='clip-downloads';
-    resultado.archivos.forEach((archivo,indice)=>{
-      const item=document.createElement('div');item.className='clip-result-item';
-      if(resultado.momentos && resultado.momentos[indice]){
-        const momento=resultado.momentos[indice];
+    for(let indiceFuente=0;indiceFuente<fuentes.length;indiceFuente++){
+      const datos=new FormData();
+      datos.append('modo',fuente);datos.append('seleccion',seleccion);datos.append('estilo',document.getElementById('estiloCorteClip').value);datos.append('inicio',inicio);datos.append('duracion',duracion);datos.append('cantidad',cantidad);datos.append('formato',formato);datos.append('calidad',document.getElementById('calidadClip').value);datos.append('autorizado','true');
+      if(fuente==='subir') datos.append('video',fuentes[indiceFuente]);
+      else datos.append('url',document.getElementById('enlaceClip').value.trim());
+
+      const nombreFuente=fuente==='subir'?fuentes[indiceFuente].name:'Video del enlace';
+      boton.textContent='Analizando video '+(indiceFuente+1)+' de '+fuentes.length+'...';
+      aviso.textContent=(automatico?'MARY está analizando los mejores momentos de ':'MARY está preparando ')+nombreFuente+'. No cierres esta página.';
+      const respuesta=await fetch('/clips/subir',{method:'POST',body:datos});
+      const resultado=await respuesta.json();
+      if(!respuesta.ok) throw new Error(nombreFuente+': '+(resultado.detail||resultado.error||'No se pudo procesar el video.'));
+
+      totalCreados+=resultado.clipsCreados||0;
+      resultado.archivos.forEach((archivo,indice)=>{
+        document.getElementById('resultsEmpty').hidden=true;
+        const item=document.createElement('article');item.className='clip-result-item';
+        const video=document.createElement('video');video.controls=true;video.playsInline=true;video.preload='metadata';video.src=archivo.downloadUrl;
         const detalle=document.createElement('div');detalle.className='clip-result-detail';
-        detalle.textContent='⭐ '+momento.categoria+' · '+momento.inicioTexto+' · potencial de retención estimado '+momento.potencial+'/100. '+momento.motivo;
-        item.appendChild(detalle);
-      }
-      const enlace=document.createElement('a');
-      enlace.href=archivo.downloadUrl;enlace.download=archivo.fileName;enlace.className='download-link';
-      enlace.textContent='⬇ Descargar '+archivo.fileName;
-      item.appendChild(enlace);lista.appendChild(item);
-    });
-    aviso.appendChild(lista);
-  }catch(error){aviso.textContent='ERROR: '+error.message;}
-  finally{boton.disabled=false;boton.textContent='✂️ Crear clips MP4';}
+        const momento=resultado.momentos&&resultado.momentos[indice];
+        detalle.textContent=nombreFuente+' · Clip '+(indice+1)+(momento?' · '+momento.categoria+' · '+momento.inicioTexto+' · potencial orientativo '+momento.potencial+'/100':'');
+        const acciones=document.createElement('div');acciones.className='clip-result-actions';
+        const label=document.createElement('label');const check=document.createElement('input');check.type='checkbox';check.className='clip-select';check.dataset.url=archivo.downloadUrl;check.addEventListener('change',()=>{const all=Array.from(document.querySelectorAll('.clip-select'));document.getElementById('seleccionarTodosClips').checked=all.length>0&&all.every(x=>x.checked)});check.dataset.url=archivo.downloadUrl;check.dataset.name=archivo.fileName;label.append(check,document.createTextNode(' Seleccionar'));
+        const link=document.createElement('a');link.href=archivo.downloadUrl;link.download=archivo.fileName;link.className='download-link';link.textContent='⬇ Descargar MP4';
+        acciones.append(label,link);item.append(video,detalle,acciones);resultados.appendChild(item);
+      });
+    }
+    aviso.textContent='';
+    toolbar.hidden=totalCreados===0;
+  }catch(error){
+    aviso.textContent='No se pudo completar todo el proceso: '+error.message+' Los clips que ya se crearon permanecen disponibles.';
+    toolbar.hidden=resultados.children.length===0;
+  }finally{
+    boton.disabled=false;boton.textContent='✂️ Analizar y extraer clips';
+  }
+}
+function seleccionarTodosResultados(marcado){
+  document.querySelectorAll('.clip-select').forEach(c=>c.checked=marcado);
+  const principal=document.getElementById('seleccionarTodosClips');if(principal)principal.checked=marcado;
+}
+function descargarTodosLosClips(){
+  const todos=Array.from(document.querySelectorAll(".clip-select"));
+  if(!todos.length){alert("Primero analiza un video para crear clips.");return;}
+  seleccionarTodosResultados(true);
+  descargarSeleccionados();
+}
+function descargarSeleccionados(){
+  const seleccionados=Array.from(document.querySelectorAll('.clip-select:checked'));
+  if(!seleccionados.length){alert('Selecciona al menos un clip.');return;}
+  seleccionados.forEach((c,i)=>setTimeout(()=>{
+    const a=document.createElement('a');a.href=c.dataset.url;a.download=c.dataset.name||'MARY-clip.mp4';document.body.appendChild(a);a.click();a.remove();
+  },i*350));
 }
 document.getElementById('duracionClip').addEventListener('change',actualizarMaximoClips);
 document.getElementById('cantidadClips').addEventListener('input',actualizarMaximoClips);
@@ -802,8 +774,8 @@ app.MapPost("/clips/subir", async (HttpRequest request, IWebHostEnvironment envi
             startSeconds < 0 || startSeconds > 86400)
             return Results.BadRequest(new { error = "El segundo inicial no es válido." });
 
-        if (!int.TryParse(form["duracion"].ToString(), out int durationSeconds) || !new[] { 15, 30, 60 }.Contains(durationSeconds))
-            return Results.BadRequest(new { error = "La duración debe ser 15, 30 o 60 segundos." });
+        if (!int.TryParse(form["duracion"].ToString(), out int durationSeconds) || durationSeconds < 15 || durationSeconds > 600)
+            return Results.BadRequest(new { error = "La duración debe estar entre 15 segundos y 10 minutos." });
 
         if (!int.TryParse(form["cantidad"].ToString(), out int requestedClips) || requestedClips < 1 || requestedClips > 20)
             return Results.BadRequest(new { error = "Puedes crear entre 1 y 20 clips por proceso." });
@@ -842,7 +814,7 @@ app.MapPost("/clips/subir", async (HttpRequest request, IWebHostEnvironment envi
         }
 
         string aspect = form["formato"].ToString();
-        string quality = form["calidad"].ToString().Equals("alta", StringComparison.OrdinalIgnoreCase) ? "alta" : "normal";
+        string quality = aspect == "16:9" || form["calidad"].ToString().Equals("alta", StringComparison.OrdinalIgnoreCase) ? "alta" : "normal";
         int targetWidth = (aspect, quality) switch
         {
             ("9:16", "alta") => 1080,
@@ -863,7 +835,9 @@ app.MapPost("/clips/subir", async (HttpRequest request, IWebHostEnvironment envi
             ("16:9", _) => 720,
             _ => 1280
         };
-        string videoFilter = $"scale={targetWidth}:{targetHeight}:force_original_aspect_ratio=increase,crop={targetWidth}:{targetHeight}";
+        string videoFilter = aspect == "16:9"
+            ? $"scale={targetWidth}:{targetHeight}:force_original_aspect_ratio=increase,crop={targetWidth}:{targetHeight}"
+            : $"scale={targetWidth}:{targetHeight}:force_original_aspect_ratio=decrease,pad={targetWidth}:{targetHeight}:(ow-iw)/2:(oh-ih)/2";
         string videoCrf = quality == "alta" ? "19" : "25";
         string videoPreset = quality == "alta" ? "medium" : "veryfast";
         string audioBitrate = quality == "alta" ? "192k" : "128k";
@@ -894,10 +868,11 @@ app.MapPost("/clips/subir", async (HttpRequest request, IWebHostEnvironment envi
                 "-ss", clipStart.ToString("0.###", CultureInfo.InvariantCulture),
                 "-i", ffmpegInput,
                 "-t", durationSeconds.ToString(CultureInfo.InvariantCulture),
-                "-map", "0:v:0", "-map", "0:a?",
+                "-map", "0:v:0", "-map", "0:a:0?",
                 "-vf", videoFilter,
                 "-c:v", "libx264", "-preset", videoPreset, "-crf", videoCrf,
                 "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", audioBitrate,
+                "-disposition:a:0", "default",
                 "-movflags", "+faststart", clipPath
             ]);
             foreach (string argument in arguments)
@@ -1152,10 +1127,25 @@ static async Task<(string? Path, string? Error)> DownloadPlatformVideoAsync(stri
     startInfo.ArgumentList.Add("--no-write-thumbnail");
     startInfo.ArgumentList.Add("--no-write-subs");
     startInfo.ArgumentList.Add("--no-write-auto-subs");
+    // Reintentos para fallos temporales de red y fragmentos de streaming.
+    startInfo.ArgumentList.Add("--retries");
+    startInfo.ArgumentList.Add("5");
+    startInfo.ArgumentList.Add("--fragment-retries");
+    startInfo.ArgumentList.Add("5");
+    startInfo.ArgumentList.Add("--extractor-retries");
+    startInfo.ArgumentList.Add("3");
+    startInfo.ArgumentList.Add("--file-access-retries");
+    startInfo.ArgumentList.Add("3");
+    startInfo.ArgumentList.Add("--socket-timeout");
+    startInfo.ArgumentList.Add("45");
+    startInfo.ArgumentList.Add("--concurrent-fragments");
+    startInfo.ArgumentList.Add("4");
     startInfo.ArgumentList.Add("--max-filesize");
     startInfo.ArgumentList.Add("250M");
+    // Prioriza una versión de hasta 720p para reducir el tamaño y el tiempo de descarga.
+    // Se conserva el audio integrado del video; el límite general sigue siendo 250 MB.
     startInfo.ArgumentList.Add("--format");
-    startInfo.ArgumentList.Add("bv*+ba/b");
+    startInfo.ArgumentList.Add("bestvideo[height<=720]+bestaudio/best[height<=720]/bestvideo+bestaudio/best");
     startInfo.ArgumentList.Add("--merge-output-format");
     startInfo.ArgumentList.Add("mp4");
     startInfo.ArgumentList.Add("--remux-video");
@@ -1172,7 +1162,7 @@ static async Task<(string? Path, string? Error)> DownloadPlatformVideoAsync(stri
 
         Task<string> outputTask = process.StandardOutput.ReadToEndAsync();
         Task<string> errorTask = process.StandardError.ReadToEndAsync();
-        using var timeout = new CancellationTokenSource(TimeSpan.FromMinutes(8));
+        using var timeout = new CancellationTokenSource(TimeSpan.FromMinutes(20));
         await process.WaitForExitAsync(timeout.Token);
         _ = await outputTask;
         string error = await errorTask;
@@ -1206,7 +1196,7 @@ static async Task<(string? Path, string? Error)> DownloadPlatformVideoAsync(stri
     catch (OperationCanceledException)
     {
         try { if (!process.HasExited) process.Kill(entireProcessTree: true); } catch { }
-        return (null, "La descarga tardÃ³ demasiado y MARY la cancelÃ³. IntÃ©ntalo con un video mÃ¡s corto.");
+        return (null, "La descarga superÃ³ el lÃ­mite de 20 minutos y MARY la cancelÃ³. Comprueba la conexiÃ³n o prueba con un video mÃ¡s corto.");
     }
     catch (Exception ex)
     {
@@ -1300,7 +1290,7 @@ static async Task<(List<ClipMoment> Moments, string? Error)> DetectHighlightMome
             using var multipart = new MultipartFormDataContent();
             multipart.Add(new StringContent("whisper-large-v3-turbo"), "model");
             multipart.Add(new StringContent("verbose_json"), "response_format");
-            multipart.Add(new StringContent("es"), "language");
+            // No forzar idioma: Whisper detecta el idioma hablado y evita transcripciones erróneas.
             multipart.Add(new StringContent("segment"), "timestamp_granularities[]");
 
             var audioStream = File.OpenRead(audioPath);
@@ -1354,10 +1344,6 @@ static async Task<(List<ClipMoment> Moments, string? Error)> DetectHighlightMome
         if (string.IsNullOrWhiteSpace(transcriptText))
             return ([], "Groq no detectó palabras claras en el audio. Puedes probar el modo manual.");
 
-        // Evitar enviar un texto excesivamente largo al modelo de selección.
-        if (transcriptText.Length > 60000)
-            transcriptText = transcriptText[..60000];
-
         string styleInstruction = style switch
         {
             "gracioso" => "Prioriza bromas, chistes, carcajadas descritas en el diálogo, remates cómicos y conversaciones divertidas.",
@@ -1366,26 +1352,30 @@ static async Task<(List<ClipMoment> Moments, string? Error)> DetectHighlightMome
             _ => "Busca una mezcla de humor, emoción, sorpresa, energía y frases memorables."
         };
 
-        string prompt = $$"""
-Eres MARY, especialista en seleccionar fragmentos atractivos para videos cortos.
-Analiza esta transcripción en español, que incluye los segundos del video original.
-Selecciona hasta {{desiredCount}} momentos, cada uno de exactamente {{clipDuration}} segundos.
-{{styleInstruction}}
-Elige fragmentos que enganchen rápido y tengan una recompensa clara: una broma, un remate, una frase fuerte, una conversación interesante o una revelación.
-Evita silencios, esperas, introducciones largas, repeticiones y fragmentos que no se entiendan fuera de contexto.
-No inventes diálogos, sucesos ni marcas de tiempo. Basa cada selección en las marcas de tiempo de la transcripción.
-El video dura {{videoDuration.ToString("0.0", CultureInfo.InvariantCulture)}} segundos.
-Devuelve SOLO JSON válido, sin Markdown ni explicaciones, con esta estructura:
-{"momentos":[{"inicio":12.5,"fin":{{clipDuration}},"categoria":"gracioso","motivo":"Explicación breve basada en lo que se dice","potencial":88}]}
-"inicio" y "fin" son segundos del video original; "fin" debe ser igual a "inicio" más {{clipDuration}}.
-"potencial" es una valoración orientativa de 1 a 100, no una predicción de viralidad.
-No superpongas los momentos. Si no hay suficientes momentos buenos, devuelve menos en vez de inventarlos.
+        // Divide también la transcripción para no enviar miles de tokens en una sola solicitud.
+        // Las marcas de tiempo siguen siendo las del video original.
+        var transcriptLines = transcriptText.Split(
+            new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
+        var transcriptBatches = new List<string>();
+        var batchBuilder = new StringBuilder();
 
-TRANSCRIPCIÓN:
-{{transcriptText}}
-""";
+        foreach (string line in transcriptLines)
+        {
+            if (batchBuilder.Length > 0 && batchBuilder.Length + line.Length + 1 > 3000)
+            {
+                transcriptBatches.Add(batchBuilder.ToString());
+                batchBuilder.Clear();
+            }
+            batchBuilder.AppendLine(line);
+        }
+        if (batchBuilder.Length > 0)
+            transcriptBatches.Add(batchBuilder.ToString());
 
-        async Task<(string? Text, string Error)> AskModelAsync(string url, string key, string model)
+        var candidatesList = new List<ClipMoment>();
+        string providerErrors = "";
+
+        async Task<(string? Text, string Error)> AskModelAsync(
+            string url, string key, string model, string batchPrompt)
         {
             try
             {
@@ -1395,11 +1385,11 @@ TRANSCRIPCIÓN:
                     messages = new[]
                     {
                         new { role = "system", content = "Eres MARY. Responde únicamente con el JSON solicitado y no inventes marcas de tiempo." },
-                        new { role = "user", content = prompt }
+                        new { role = "user", content = batchPrompt }
                     },
                     include_reasoning = false,
                     reasoning_effort = "low",
-                    max_completion_tokens = 3000,
+                    max_completion_tokens = 900,
                     temperature = 0.2
                 };
 
@@ -1434,66 +1424,101 @@ TRANSCRIPCIÓN:
             }
         }
 
-        string? modelAnswer = null;
-        string providerError = "";
-
-        var groqAnalysis = await AskModelAsync(
-            "https://api.groq.com/openai/v1/chat/completions",
-            groqKey,
-            "openai/gpt-oss-20b");
-        modelAnswer = groqAnalysis.Text;
-        providerError = groqAnalysis.Error;
-
-        if (modelAnswer is null && !string.IsNullOrWhiteSpace(openRouterKey))
+        for (int batchIndex = 0; batchIndex < transcriptBatches.Count; batchIndex++)
         {
-            Console.WriteLine("MARY: Groq no pudo seleccionar los clips; intentando OpenRouter gratuito.");
-            var openRouterAnalysis = await AskModelAsync(
-                "https://openrouter.ai/api/v1/chat/completions",
-                openRouterKey,
-                "openrouter/free");
-            modelAnswer = openRouterAnalysis.Text;
-            if (modelAnswer is null)
-                providerError += " | OpenRouter: " + openRouterAnalysis.Error;
+            // Pausa entre solicitudes para respetar el límite de tokens por minuto de Groq.
+            if (batchIndex > 0)
+                await Task.Delay(TimeSpan.FromSeconds(20));
+
+            string batchPrompt = $$"""
+Eres MARY, especialista en seleccionar fragmentos atractivos para videos cortos.
+Analiza esta parte de una transcripción en español. Las marcas de tiempo corresponden al video original.
+Selecciona hasta {{Math.Min(desiredCount, 5)}} momentos, cada uno de exactamente {{clipDuration}} segundos.
+{{styleInstruction}}
+Elige momentos con un gancho rápido y una recompensa clara: broma, remate, frase fuerte, conversación interesante o revelación.
+Evita silencios, esperas, introducciones largas, repeticiones y fragmentos que no se entiendan fuera de contexto.
+No inventes diálogos, sucesos ni marcas de tiempo. Usa únicamente los tiempos de esta parte de la transcripción.
+El video completo dura {{videoDuration.ToString("0.0", CultureInfo.InvariantCulture)}} segundos.
+Devuelve SOLO JSON válido, sin Markdown ni explicaciones, con esta estructura:
+{"momentos":[{"inicio":12.5,"fin":{{clipDuration}},"categoria":"gracioso","motivo":"Explicación breve","potencial":88}]}
+"inicio" y "fin" son segundos del video original; "fin" debe ser igual a "inicio" más {{clipDuration}}.
+"potencial" es una valoración orientativa de 1 a 100.
+No superpongas momentos. Si no hay momentos buenos, devuelve {"momentos":[]}.
+
+TRANSCRIPCIÓN PARCIAL:
+{{transcriptBatches[batchIndex]}}
+""";
+
+            var analysis = await AskModelAsync(
+                "https://api.groq.com/openai/v1/chat/completions",
+                groqKey,
+                "openai/gpt-oss-20b",
+                batchPrompt);
+
+            if (analysis.Text is null && !string.IsNullOrWhiteSpace(openRouterKey))
+            {
+                Console.WriteLine($"MARY: Groq falló en el bloque {batchIndex + 1}; intentando OpenRouter.");
+                var backup = await AskModelAsync(
+                    "https://openrouter.ai/api/v1/chat/completions",
+                    openRouterKey,
+                    "openrouter/free",
+                    batchPrompt);
+                analysis = backup;
+            }
+
+            if (analysis.Text is null)
+            {
+                providerErrors += $" Bloque {batchIndex + 1}: {analysis.Error}";
+                Console.WriteLine($"MARY: no se pudo analizar el bloque {batchIndex + 1}: {analysis.Error}");
+                continue;
+            }
+
+            try
+            {
+                string jsonText = analysis.Text.Trim();
+                int firstBrace = jsonText.IndexOf('{');
+                int lastBrace = jsonText.LastIndexOf('}');
+                if (firstBrace < 0 || lastBrace <= firstBrace)
+                    throw new JsonException("La IA no devolvió un JSON válido.");
+
+                using var batchJson = JsonDocument.Parse(
+                    jsonText.Substring(firstBrace, lastBrace - firstBrace + 1));
+                if (!batchJson.RootElement.TryGetProperty("momentos", out var momentArray) ||
+                    momentArray.ValueKind != JsonValueKind.Array)
+                    throw new JsonException("La IA no devolvió una lista de momentos.");
+
+                foreach (var item in momentArray.EnumerateArray())
+                {
+                    if (!item.TryGetProperty("inicio", out var startValue) ||
+                        !startValue.TryGetDouble(out double start))
+                        continue;
+
+                    if (!double.IsFinite(start) || start < 0 || start + clipDuration > videoDuration)
+                        continue;
+
+                    string category = item.TryGetProperty("categoria", out var categoryValue)
+                        ? categoryValue.GetString() ?? "destacado"
+                        : "destacado";
+                    string reason = item.TryGetProperty("motivo", out var reasonValue)
+                        ? reasonValue.GetString() ?? "Momento destacado"
+                        : "Momento destacado";
+                    int score = item.TryGetProperty("potencial", out var scoreValue) &&
+                                scoreValue.TryGetInt32(out int parsedScore)
+                        ? Math.Clamp(parsedScore, 1, 100)
+                        : 70;
+
+                    candidatesList.Add(new ClipMoment(
+                        start, start + clipDuration, category, reason, score));
+                }
+            }
+            catch (JsonException ex)
+            {
+                providerErrors += $" Bloque {batchIndex + 1}: {ex.Message}";
+            }
         }
 
-        if (modelAnswer is null)
-            return ([], "No se pudieron seleccionar los momentos con Groq ni OpenRouter. " + providerError);
-
-        string jsonText = modelAnswer.Trim();
-        int firstBrace = jsonText.IndexOf('{');
-        int lastBrace = jsonText.LastIndexOf('}');
-        if (firstBrace < 0 || lastBrace <= firstBrace)
-            return ([], "La IA no devolvió el JSON de momentos esperado. Inténtalo de nuevo o usa el modo manual.");
-
-        using var momentsJson = JsonDocument.Parse(jsonText.Substring(firstBrace, lastBrace - firstBrace + 1));
-        if (!momentsJson.RootElement.TryGetProperty("momentos", out var momentArray) ||
-            momentArray.ValueKind != JsonValueKind.Array)
-            return ([], "La IA no devolvió una lista válida de momentos destacados.");
-
-        var candidatesList = new List<ClipMoment>();
-        foreach (var item in momentArray.EnumerateArray())
-        {
-            if (!item.TryGetProperty("inicio", out var startValue) ||
-                !startValue.TryGetDouble(out double start))
-                continue;
-
-            if (!double.IsFinite(start) || start < 0 || start + clipDuration > videoDuration)
-                continue;
-
-            string category = item.TryGetProperty("categoria", out var categoryValue)
-                ? categoryValue.GetString() ?? "destacado"
-                : "destacado";
-            string reason = item.TryGetProperty("motivo", out var reasonValue)
-                ? reasonValue.GetString() ?? "Momento destacado"
-                : "Momento destacado";
-            int score = item.TryGetProperty("potencial", out var scoreValue) &&
-                        scoreValue.TryGetInt32(out int parsedScore)
-                ? Math.Clamp(parsedScore, 1, 100)
-                : 70;
-
-            candidatesList.Add(new ClipMoment(start, start + clipDuration, category, reason, score));
-        }
-
+        if (candidatesList.Count == 0)
+            return ([], "No se pudieron seleccionar momentos en los bloques de la transcripción." + providerErrors);
         var accepted = new List<ClipMoment>();
         foreach (var candidate in candidatesList.OrderByDescending(m => m.Potential))
         {
