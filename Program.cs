@@ -1,4 +1,4 @@
-﻿using System.Collections.Concurrent;
+using System.Collections.Concurrent;
 using System.Text;
 using System.Text.Json;
 using System.Diagnostics;
@@ -11,7 +11,7 @@ Console.InputEncoding = Encoding.UTF8;
 Console.OutputEncoding = Encoding.UTF8;
 
 var builder = WebApplication.CreateBuilder(args);
-const long MaxVideoBytes = 250L * 1024L * 1024L;
+const long MaxVideoBytes = 1L * 1024L * 1024L * 1024L * 1024L;
 builder.WebHost.ConfigureKestrel(options => options.Limits.MaxRequestBodySize = MaxVideoBytes + (2L * 1024L * 1024L));
 builder.Services.Configure<FormOptions>(options => options.MultipartBodyLengthLimit = MaxVideoBytes + (2L * 1024L * 1024L));
 var app = builder.Build();
@@ -239,7 +239,69 @@ body{background:#06143b;color:#fff}
 @media(max-width:760px){.site-header{position:relative;width:100%;height:auto;inset:auto;overflow:visible}.header-inner{height:auto;padding:10px 13px;flex-direction:row;align-items:center;gap:10px}.brand{font-size:23px;margin:0}.brand-mark{width:39px;height:39px}.brand small{font-size:10px}.main-nav{display:none;position:absolute;top:62px;left:10px;right:10px;width:auto;padding:9px;background:#071a49;border:1px solid #245ba0;border-radius:14px;flex-direction:column;z-index:200}.main-nav.open{display:flex}.mobile-toggle{display:block;margin-left:auto;border:1px solid #3d9de9;border-radius:10px;padding:9px 12px;background:#103b85;color:#fff}.faith-side{display:none}.page{margin:0;padding:10px 10px 15px}.site-footer{margin:0}.mary-hero{min-height:185px;padding:22px 15px 18px 145px;grid-template-columns:1fr;border-radius:18px}.hero-robot{left:-22px;bottom:-18px;transform:scale(.65);transform-origin:bottom left;opacity:.95}.hero-welcome{font-size:clamp(25px,6vw,39px)}.mary-hero h1{font-size:clamp(20px,5vw,34px);padding:7px 10px}.mary-hero .hero-subtitle{font-size:12px}.hero-side-note{display:none}.free-tag{top:7px;right:55px;padding:5px 8px;font-size:9px}.user-tag{right:8px;top:7px;width:35px;height:35px;font-size:20px}.work-area{margin-top:10px}.mary-step-card,.mary-results-card{padding:10px;border-radius:16px}.step-title b{width:38px;height:38px;font-size:23px}.step-title span{font-size:14px;padding:8px 12px}.source-tiles{gap:6px}.source-tile{min-height:118px;padding:8px 3px}.source-symbol{height:47px;font-size:39px}.film-symbol{width:58px;font-size:25px;border-width:6px}.platforms-symbol i{width:34px;height:32px;font-size:22px}.source-tile strong{font-size:11px}.source-tile small{font-size:9px}.live-chip{font-size:7px;padding:3px}.ai-choice-row{grid-template-columns:1fr}.ai-feature{padding:9px}.shield-icon{width:43px;height:49px}.mary-settings-row{grid-template-columns:1fr 1fr;padding:8px}.mary-settings-row .field{font-size:11px;padding:9px 7px}.mary-legal-row{font-size:9px}.mary-analyze-button{min-height:58px;font-size:17px;gap:7px}.mary-analyze-button span{font-size:31px}.mary-analyze-button b{font-size:22px}.results-heading{gap:6px;padding:7px}.results-heading strong{font-size:14px}.results-heading label{font-size:9px;padding:6px}.clip-results{gap:7px}.clip-result-item{padding:5px}.clip-result-item video{height:120px}.download-link{font-size:10px}.download-all-button{width:100%;font-size:13px}.bottom-tip{padding:9px;gap:7px}.bottom-tip>span{font-size:23px}.bottom-tip p{font-size:10px}.bottom-tip button{padding:8px 10px;font-size:10px}}
 @media(max-width:390px){.mary-settings-row{grid-template-columns:1fr}.source-tile{min-height:105px}.clip-result-item video{height:100px}.hero-robot{opacity:.5}}
 
-</style>
+
+/* MARY: MEJORA DE PANTALLA PC Y CELULAR */
+html, body {
+    width: 100%;
+    min-height: 100%;
+    overflow-x: hidden;
+}
+body {
+    margin: 0;
+}
+.page {
+    width: calc(100% - 210px);
+    box-sizing: border-box;
+    padding: 20px clamp(16px, 2.2vw, 36px) 28px;
+}
+.mary-work-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 20px;
+}
+.mary-results-card {
+    min-width: 0;
+}
+.clip-results {
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    align-items: start;
+}
+.clip-result-item {
+    min-width: 0;
+}
+.clip-result-item video {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 72vh;
+    object-fit: contain;
+    background: #071a40;
+}
+@media(max-width:1050px) {
+    .mary-work-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .mary-results-card {
+        min-height: 0;
+    }
+}
+@media(max-width:760px) {
+    .page {
+        width: 100%;
+        padding: 12px 12px 24px;
+    }
+    .mary-work-grid {
+        gap: 12px;
+    }
+    .clip-results {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .clip-result-item video {
+        width: 100%;
+        height: auto;
+        max-height: 72vh;
+        object-fit: contain;
+    }
+}</style>
 </head>
 <body>
 <header class="site-header">
@@ -300,7 +362,7 @@ body{background:#06143b;color:#fff}
             </div>
             <div class="mary-legal-row"><label><input type="checkbox" id="clipAutorizado"> Confirmo que soy dueño del video o tengo permiso para editarlo y publicarlo.</label><small>La IA no puede garantizar que un video esté libre de derechos de autor o reclamaciones.</small></div>
             <div id="maximoClips" class="panel-note" hidden>La IA buscará los mejores momentos.</div>
-            <div id="modoCorteContenedor" hidden><select id="modoCorteClip"><option value="automatico" selected>Automático</option><option value="manual">Manual</option></select><select id="estiloCorteClip"><option value="mezcla" selected>Mezcla</option><option value="gracioso">Gracioso</option><option value="emocionante">Emocionante</option><option value="sorpresa">Sorpresa</option></select><div id="estiloCorteContenedor"><select id="estiloCorteClipExtra"><option value="mezcla">Mezcla</option></select></div><div id="inicioClipContenedor" hidden><input id="inicioClip" type="number" min="0" value="0"></div><select id="formatoClip"><option value="9:16" selected>Vertical 9:16</option><option value="1:1">Cuadrado 1:1</option><option value="16:9">Horizontal 16:9</option></select><select id="calidadClip"><option value="normal" selected>Normal · 720p</option><option value="alta">Alta calidad · 1080p</option></select></div>
+            <div id="modoCorteContenedor" hidden><select id="modoCorteClip"><option value="automatico" selected>Automático</option><option value="manual">Manual</option></select><select id="estiloCorteClip"><option value="mezcla" selected>Mezcla</option><option value="gracioso">Gracioso</option><option value="emocionante">Emocionante</option><option value="sorpresa">Sorpresa</option></select><div id="estiloCorteContenedor"><select id="estiloCorteClipExtra"><option value="mezcla">Mezcla</option></select></div><div id="inicioClipContenedor" hidden><input id="inicioClip" type="number" min="0" value="0"></div><select id="formatoClip"><option value="9:16" selected>Vertical 9:16</option><option value="1:1">Cuadrado 1:1</option><option value="16:9">Horizontal 16:9</option></select><select id="calidadClip"><option value="normal" selected>Normal · 720p</option><option value="alta">Alta calidad - 1080p</option><option value="ultra">Ultra HD - 4K (2160p)</option></select></div>
             <video id="videoAnalisisClip" hidden muted playsinline preload="metadata"></video>
             <div id="clipAviso" class="output" role="status" aria-live="polite"></div>
             <button class="mary-analyze-button" id="botonClip" onclick="prepararClip()"><span>⌕</span> Analizar y Extraer Clips <b>➜</b></button>
@@ -680,7 +742,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
 app.MapPost("/clips/subir", async (HttpRequest request, IWebHostEnvironment environment) =>
 {
-    const long maxBytes = 250L * 1024L * 1024L;
+    const long maxBytes = 1L * 1024L * 1024L * 1024L * 1024L;
     string? localInputPath = null;
     string? sourceDownloadDirectory = null;
     string? workDirectory = null;
@@ -708,7 +770,7 @@ app.MapPost("/clips/subir", async (HttpRequest request, IWebHostEnvironment envi
             if (video is null || video.Length == 0)
                 return Results.BadRequest(new { error = "Selecciona un archivo de video." });
             if (video.Length > maxBytes)
-                return Results.BadRequest(new { error = "El video supera el límite de 250 MB de esta versión." });
+                return Results.BadRequest(new { error = "El video supera el límite de 1 TB de esta versión." });
 
             extension = Path.GetExtension(video.FileName).ToLowerInvariant();
             string[] allowedExtensions = [".mp4", ".mov", ".m4v", ".webm", ".mkv", ".avi"];
@@ -814,33 +876,23 @@ app.MapPost("/clips/subir", async (HttpRequest request, IWebHostEnvironment envi
         }
 
         string aspect = form["formato"].ToString();
-        string quality = aspect == "16:9" || form["calidad"].ToString().Equals("alta", StringComparison.OrdinalIgnoreCase) ? "alta" : "normal";
-        int targetWidth = (aspect, quality) switch
-        {
-            ("9:16", "alta") => 1080,
-            ("9:16", _) => 720,
-            ("1:1", "alta") => 1080,
-            ("1:1", _) => 720,
-            ("16:9", "alta") => 1920,
-            ("16:9", _) => 1280,
-            _ => 720
-        };
-        int targetHeight = (aspect, quality) switch
-        {
-            ("9:16", "alta") => 1920,
-            ("9:16", _) => 1280,
-            ("1:1", "alta") => 1080,
-            ("1:1", _) => 720,
-            ("16:9", "alta") => 1080,
-            ("16:9", _) => 720,
-            _ => 1280
-        };
-        string videoFilter = aspect == "16:9"
-            ? $"scale={targetWidth}:{targetHeight}:force_original_aspect_ratio=increase,crop={targetWidth}:{targetHeight}"
-            : $"scale={targetWidth}:{targetHeight}:force_original_aspect_ratio=decrease,pad={targetWidth}:{targetHeight}:(ow-iw)/2:(oh-ih)/2";
-        string videoCrf = quality == "alta" ? "19" : "25";
-        string videoPreset = quality == "alta" ? "medium" : "veryfast";
-        string audioBitrate = quality == "alta" ? "192k" : "128k";
+string requestedQuality = form["calidad"].ToString();
+
+string quality = requestedQuality.Equals("ultra", StringComparison.OrdinalIgnoreCase)
+    ? "ultra"
+    : (aspect == "16:9" || requestedQuality.Equals("alta", StringComparison.OrdinalIgnoreCase) ? "alta" : "normal");
+
+int baseResolution = quality == "ultra" ? 2160 : quality == "alta" ? 1080 : 720;
+int targetWidth = aspect == "16:9" ? baseResolution * 16 / 9 : baseResolution;
+int targetHeight = aspect == "9:16" ? baseResolution * 16 / 9 : baseResolution;
+
+string videoFilter = aspect == "16:9"
+    ? $"scale={targetWidth}:{targetHeight}:force_original_aspect_ratio=increase,crop={targetWidth}:{targetHeight}"
+    : $"scale={targetWidth}:{targetHeight}:force_original_aspect_ratio=decrease,pad={targetWidth}:{targetHeight}:(ow-iw)/2:(oh-ih)/2";
+
+string videoCrf = quality == "alta" || quality == "ultra" ? "16.6" : "25";
+string videoPreset = quality == "ultra" ? "slow" : quality == "alta" ? "medium" : "veryfast";
+string audioBitrate = quality == "ultra" ? "320k" : quality == "alta" ? "192k" : "128k";
 
         string id = Guid.NewGuid().ToString("N");
         string outputRoot = Path.Combine(environment.ContentRootPath, "App_Data", "clips");
@@ -1059,7 +1111,7 @@ static async Task<string?> DownloadDirectVideoAsync(string initialUrl, string de
 
         long? length = response.Content.Headers.ContentLength;
         if (length.HasValue && length.Value > maxBytes)
-            return "El video del enlace supera el límite de 250 MB para el análisis automático.";
+            return "El video del enlace supera el límite de 1 TB para el análisis automático.";
         string contentType = response.Content.Headers.ContentType?.MediaType ?? "";
         if (!contentType.StartsWith("video/", StringComparison.OrdinalIgnoreCase) &&
             !contentType.Equals("application/octet-stream", StringComparison.OrdinalIgnoreCase) &&
@@ -1080,7 +1132,7 @@ static async Task<string?> DownloadDirectVideoAsync(string initialUrl, string de
             {
                 output.Close();
                 try { File.Delete(destinationPath); } catch { }
-                return "El video del enlace supera el límite de 250 MB para el análisis automático.";
+                return "El video del enlace supera el límite de 1 TB para el análisis automático.";
             }
             await output.WriteAsync(buffer.AsMemory(0, read));
         }
@@ -1121,6 +1173,25 @@ static async Task<(string? Path, string? Error)> DownloadPlatformVideoAsync(stri
     };
 
     startInfo.ArgumentList.Add("--no-playlist");
+    if (OperatingSystem.IsLinux() &&
+        Uri.TryCreate(url, UriKind.Absolute, out var videoUri) &&
+        (videoUri.Host == "youtube.com" ||
+         videoUri.Host.EndsWith(".youtube.com") ||
+         videoUri.Host == "youtu.be" ||
+         videoUri.Host == "youtube-nocookie.com" ||
+         videoUri.Host.EndsWith(".youtube-nocookie.com")))
+    {
+        const string cookiesPath = "/etc/secrets/youtube-cookies.txt";
+        if (File.Exists(cookiesPath))
+        {
+            startInfo.ArgumentList.Add("--cookies");
+            startInfo.ArgumentList.Add(cookiesPath);
+        }
+        else
+        {
+            Console.WriteLine("No se encontrÃ³ el archivo de cookies de YouTube en Render.");
+        }
+    }
     startInfo.ArgumentList.Add("--no-progress");
     startInfo.ArgumentList.Add("--no-warnings");
     startInfo.ArgumentList.Add("--no-write-info-json");
@@ -1141,11 +1212,11 @@ static async Task<(string? Path, string? Error)> DownloadPlatformVideoAsync(stri
     startInfo.ArgumentList.Add("--concurrent-fragments");
     startInfo.ArgumentList.Add("4");
     startInfo.ArgumentList.Add("--max-filesize");
-    startInfo.ArgumentList.Add("250M");
+    startInfo.ArgumentList.Add("1099511627776");
     // Prioriza una versión de hasta 720p para reducir el tamaño y el tiempo de descarga.
-    // Se conserva el audio integrado del video; el límite general sigue siendo 250 MB.
+    // Se conserva el audio integrado del video; el límite general sigue siendo 1 TB.
     startInfo.ArgumentList.Add("--format");
-    startInfo.ArgumentList.Add("bestvideo[height<=720]+bestaudio/best[height<=720]/bestvideo+bestaudio/best");
+    startInfo.ArgumentList.Add("bestvideo[height<=3840]+bestaudio/best[height<=3840]");
     startInfo.ArgumentList.Add("--merge-output-format");
     startInfo.ArgumentList.Add("mp4");
     startInfo.ArgumentList.Add("--remux-video");
@@ -1185,7 +1256,7 @@ static async Task<(string? Path, string? Error)> DownloadPlatformVideoAsync(stri
         if (info.Length <= 0)
             return (null, "La plataforma devolviÃ³ un archivo de video vacÃ­o.");
         if (info.Length > maxBytes)
-            return (null, "El video supera el lÃ­mite de 250 MB permitido por MARY.");
+            return (null, "El video supera el lÃ­mite de 1 TB permitido por MARY.");
 
         string extension = Path.GetExtension(downloaded).ToLowerInvariant();
         if (extension is not (".mp4" or ".mov" or ".m4v" or ".webm" or ".mkv" or ".avi"))
@@ -1238,8 +1309,8 @@ static async Task<(List<ClipMoment> Moments, string? Error)> DetectHighlightMome
         var fileInfo = new FileInfo(videoPath);
         if (!fileInfo.Exists || fileInfo.Length == 0)
             return ([], "No se encontró el video para analizar.");
-        if (fileInfo.Length > 250L * 1024L * 1024L)
-            return ([], "El video supera el límite de 250 MB para el análisis automático.");
+        if (fileInfo.Length > 1L * 1024L * 1024L * 1024L * 1024L)
+            return ([], "El video supera el límite de 1 TB para el análisis automático.");
 
         // Divide el audio en bloques de 10 minutos, mono y comprimidos.
         // Así cada archivo queda muy por debajo del límite de carga de Groq.
@@ -1859,7 +1930,7 @@ app.MapPost("/live/iniciar", async (HttpRequest request, IWebHostEnvironment env
                 yt.ArgumentList.Add("--no-playlist");
                 yt.ArgumentList.Add("--no-live-from-start");
                 yt.ArgumentList.Add("--format");
-                yt.ArgumentList.Add("bestvideo+bestaudio/best");
+                yt.ArgumentList.Add("bestvideo[height<=3840]+bestaudio/best[height<=3840]");
                 yt.ArgumentList.Add("--get-url");
                 yt.ArgumentList.Add(url);
 
@@ -1941,8 +2012,8 @@ app.MapPost("/live/iniciar", async (HttpRequest request, IWebHostEnvironment env
 
             argumentos.AddRange(new[]
             {
-                "-c", "copy",
-                "-fs", "250M",
+                "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "128k", "-ac", "2",
+                "-fs", "1099511627776",
                 "-movflags", "+faststart",
                 archivo
             });
