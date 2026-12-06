@@ -1511,7 +1511,7 @@ Evita silencios, esperas, introducciones largas, repeticiones y fragmentos que n
 No inventes diálogos, sucesos ni marcas de tiempo. Usa únicamente los tiempos de esta parte de la transcripción.
 El video completo dura {{videoDuration.ToString("0.0", CultureInfo.InvariantCulture)}} segundos.
 Devuelve SOLO JSON válido, sin Markdown ni explicaciones, con esta estructura:
-{"momentos":[{"inicio":12.5,"fin":{{clipDuration}},"categoria":"gracioso","motivo":"Explicación breve","potencial":88}]}
+{"momentos":[{"inicio":0,"fin":{{clipDuration}},"categoria":"gracioso","motivo":"Explicación breve","potencial":88}]}
 "inicio" y "fin" son segundos del video original; "fin" debe ser igual a "inicio" más {{clipDuration}}.
 "potencial" es una valoración orientativa de 1 a 100.
 No superpongas momentos. Si no hay momentos buenos, devuelve {"momentos":[]}.
@@ -1588,8 +1588,108 @@ TRANSCRIPCIÓN PARCIAL:
             }
         }
 
-        if (candidatesList.Count == 0)
-            return ([], "No se pudieron seleccionar momentos en los bloques de la transcripción." + providerErrors);
+        
+if (candidatesList.Count == 0)
+{
+    Console.WriteLine("MARY: activando selección alternativa por marcas de tiempo.");
+
+    bool TryReadFallbackLine(
+        string line,
+        out double lineStart,
+        out double lineEnd,
+        out string spokenText)
+    {
+        lineStart = 0;
+        lineEnd = 0;
+        spokenText = "";
+
+        int open = line.IndexOf('[');
+        int dash = line.IndexOf('-', open + 1);
+        int close = line.IndexOf(']', dash + 1);
+
+        if (open < 0 || dash < 0 || close < 0)
+            return false;
+
+        if (!double.TryParse(
+            line.Substring(open + 1, dash - open - 1),
+            NumberStyles.Float,
+            CultureInfo.InvariantCulture,
+            out lineStart))
+            return false;
+
+        if (!double.TryParse(
+            line.Substring(dash + 1, close - dash - 1),
+            NumberStyles.Float,
+            CultureInfo.InvariantCulture,
+            out lineEnd))
+            return false;
+
+        spokenText = line.Substring(close + 1).Trim();
+
+        return double.IsFinite(lineStart) &&
+               double.IsFinite(lineEnd) &&
+               lineEnd >= lineStart &&
+               spokenText.Length > 0;
+    }
+
+    double maxFallbackStart = Math.Max(0, videoDuration - clipDuration);
+
+    var fallbackCandidates = new List<ClipMoment>();
+
+    foreach (string candidateLine in transcriptLines)
+    {
+        if (!TryReadFallbackLine(
+            candidateLine,
+            out double lineStart,
+            out double lineEnd,
+            out _))
+            continue;
+
+        double start = Math.Clamp(lineStart, 0, maxFallbackStart);
+        int wordCount = 0;
+
+        foreach (string spokenLine in transcriptLines)
+        {
+            if (!TryReadFallbackLine(
+                spokenLine,
+                out double segmentStart,
+                out double segmentEnd,
+                out string spokenText))
+                continue;
+
+            if (segmentStart < start + clipDuration &&
+                segmentEnd > start)
+            {
+                wordCount += spokenText.Split(
+                    ' ',
+                    StringSplitOptions.RemoveEmptyEntries).Length;
+            }
+        }
+
+        if (wordCount == 0)
+            continue;
+
+        if (fallbackCandidates.Any(
+            m => Math.Abs(m.Start - start) < 1.0))
+            continue;
+
+        fallbackCandidates.Add(new ClipMoment(
+            start,
+            start + clipDuration,
+            "destacado",
+            "Momento seleccionado automáticamente mediante la transcripción",
+            Math.Clamp(45 + wordCount, 45, 95)));
+    }
+
+    candidatesList.AddRange(
+        fallbackCandidates
+            .OrderByDescending(m => m.Potential)
+            .Take(Math.Max(desiredCount, 1)));
+}
+
+if (candidatesList.Count == 0)
+    return ([], "No se encontraron palabras con marcas de tiempo suficientes para seleccionar un clip." + providerErrors);
+
         var accepted = new List<ClipMoment>();
         foreach (var candidate in candidatesList.OrderByDescending(m => m.Potential))
         {
