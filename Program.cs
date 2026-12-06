@@ -15,6 +15,7 @@ const long MaxVideoBytes = 1L * 1024L * 1024L * 1024L * 1024L;
 builder.WebHost.ConfigureKestrel(options => options.Limits.MaxRequestBodySize = MaxVideoBytes + (2L * 1024L * 1024L));
 builder.Services.Configure<FormOptions>(options => options.MultipartBodyLengthLimit = MaxVideoBytes + (2L * 1024L * 1024L));
 var app = builder.Build();
+app.UseStaticFiles();
 var liveCaptures = new ConcurrentDictionary<string, LiveCaptureJob>();
 
 app.MapGet("/", () => Results.Content("""
@@ -302,6 +303,12 @@ body {
         object-fit: contain;
     }
 }</style>
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" type="image/png" href="/icons/mary-192.png">
+<link rel="apple-touch-icon" href="/icons/mary-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MARY">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 </head>
 <body>
 <header class="site-header">
@@ -735,6 +742,14 @@ document.addEventListener("DOMContentLoaded", function () {
     const guardado = localStorage.getItem("mary-tema");
     if (guardado) cambiarTema(guardado);
 });
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+        navigator.serviceWorker.register("/service-worker.js")
+            .catch(error => console.error("MARY PWA:", error));
+    });
+}
 </script>
 </body>
 </html>

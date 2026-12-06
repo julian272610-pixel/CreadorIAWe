@@ -1,0 +1,26 @@
+﻿{
+  "id": "/",
+  "name": "MARY - Tu extractor inteligente de clips",
+  "short_name": "MARY",
+  "description": "Tu extractor inteligente de clips",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#06143b",
+  "theme_color": "#06143b",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "/icons/mary-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/mary-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
